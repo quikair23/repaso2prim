@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Juegos de 2º</title>
+<meta name="theme-color" content="#ff9f1c">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Juegos de 2º">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="iconos/icon-192.png">
+<link rel="apple-touch-icon" href="iconos/icon-192.png">
+<link rel="stylesheet" href="estilo.css?v=1">
+</head>
+<body class="portal">
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <div id="mEmoji" style="font-size:64px"></div>
+    <p id="mText"></p>
+    <div id="mSub" class="msub"></div>
+    <div class="modal-btns">
+      <button class="big-btn" id="mYes"></button>
+      <button class="small-btn" id="mNo"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ¿QUIÉN ERES? ============ -->
+<section id="s-nombre" class="screen">
+  <div class="pwrap center">
+    <div class="ptitle">
+      <div class="logo">🎒</div>
+      <h1>Juegos de 2º</h1>
+      <p class="sub">Para repasar jugando</p>
+    </div>
+    <div class="name-box">
+      <label id="whoLabel">¿Quién eres?</label>
+      <div class="names" id="nameList"></div>
+      <button class="small-btn" id="btnNuevo">➕ Soy nuevo / nueva</button>
+      <div class="newname" id="newName" hidden>
+        <input id="nameInput" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Escribe tu nombre">
+        <button class="big-btn" id="btnEntrar">¡Entrar! ▶</button>
+      </div>
+    </div>
+    <button class="small-btn install" id="btnInstall" hidden>📲 Instalar la app</button>
+  </div>
+</section>
+
+<!-- ============ ASIGNATURAS ============ -->
+<section id="s-asig" class="screen">
+  <div class="pwrap">
+    <div class="units-top">
+      <p class="hello" id="hola"></p>
+      <div class="top-btns">
+        <button class="small-btn install" id="btnInstall2" hidden>📲 Instalar</button>
+        <button class="small-btn" id="btnCambiar">👤 Cambiar nombre</button>
+      </div>
+    </div>
+    <div class="asig-grid" id="asigGrid"></div>
+  </div>
+</section>
+
+<!-- ============ TEMAS DE UNA ASIGNATURA ============ -->
+<section id="s-temas" class="screen">
+  <div class="pwrap">
+    <div class="units-top">
+      <button class="small-btn" id="btnAsig">⬅ Asignaturas</button>
+    </div>
+    <div class="topic-head">
+      <div class="tdraw" id="temasDraw"></div>
+      <div><h1 id="temasTitle"></h1><p class="sub" id="temasSub"></p></div>
+    </div>
+    <div class="units-grid" id="temasGrid"></div>
+  </div>
+</section>
+
+<script src="temas.js?v=1"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch(e){ return null; } };
+  const up = s => String(s || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('es-ES');
+  const ASIG = window.ASIGNATURAS || [], TEMAS = window.TEMAS || [];
+
+  /* ---------- Dibujos de las asignaturas (hechos aquí, sin emojis nuevos) ---------- */
+  const DIBUJO = {
+    mat: `<svg viewBox="0 0 200 160" role="img" aria-label="Ábaco con números">
+      <circle cx="100" cy="84" r="72" fill="#efe4fa"/>
+      <rect x="38" y="44" width="124" height="88" rx="10" fill="#fff" stroke="#8b5a2b" stroke-width="8"/>
+      <rect x="30" y="128" width="16" height="16" rx="4" fill="#8b5a2b"/><rect x="154" y="128" width="16" height="16" rx="4" fill="#8b5a2b"/>
+      <g stroke="#c9a27a" stroke-width="4"><line x1="42" y1="66" x2="158" y2="66"/><line x1="42" y1="88" x2="158" y2="88"/><line x1="42" y1="110" x2="158" y2="110"/></g>
+      <g fill="#e5383b"><circle cx="58" cy="66" r="9"/><circle cx="76" cy="66" r="9"/><circle cx="94" cy="66" r="9"/></g>
+      <g fill="#3a86ff"><circle cx="58" cy="88" r="9"/><circle cx="76" cy="88" r="9"/><circle cx="130" cy="88" r="9"/><circle cx="148" cy="88" r="9"/></g>
+      <g fill="#38b000"><circle cx="58" cy="110" r="9"/><circle cx="112" cy="110" r="9"/><circle cx="130" cy="110" r="9"/><circle cx="148" cy="110" r="9"/></g>
+      <circle cx="40" cy="30" r="20" fill="#ffd23f"/><text x="40" y="41" text-anchor="middle" font-size="32" font-weight="bold" fill="#5a189a" font-family="Trebuchet MS,Segoe UI,sans-serif">+</text>
+      <circle cx="160" cy="30" r="20" fill="#ff8fab"/><text x="160" y="41" text-anchor="middle" font-size="30" font-weight="bold" fill="#fff" font-family="Trebuchet MS,Segoe UI,sans-serif">3</text>
+      <circle cx="100" cy="20" r="15" fill="#90e0ef"/><text x="100" y="29" text-anchor="middle" font-size="24" font-weight="bold" fill="#1468a8" font-family="Trebuchet MS,Segoe UI,sans-serif">−</text>
+    </svg>`,
+    len: `<svg viewBox="0 0 200 160" role="img" aria-label="Libro abierto con un lápiz">
+      <circle cx="100" cy="84" r="72" fill="#ffe8de"/>
+      <path d="M100 62 C80 50 50 50 26 58 L26 132 C50 124 80 124 100 136 Z" fill="#fff" stroke="#b23a1b" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M100 62 C120 50 150 50 174 58 L174 132 C150 124 120 124 100 136 Z" fill="#fff" stroke="#b23a1b" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="100" y1="62" x2="100" y2="136" stroke="#b23a1b" stroke-width="5"/>
+      <g stroke="#f3b9a5" stroke-width="4" stroke-linecap="round"><line x1="38" y1="78" x2="88" y2="74"/><line x1="38" y1="92" x2="88" y2="88"/><line x1="38" y1="106" x2="80" y2="103"/>
+        <line x1="112" y1="74" x2="162" y2="78"/><line x1="112" y1="88" x2="162" y2="92"/><line x1="112" y1="102" x2="150" y2="105"/></g>
+      <text x="44" y="42" font-size="36" font-weight="bold" fill="#e4572e" font-family="Trebuchet MS,Segoe UI,sans-serif">A</text>
+      <text x="88" y="34" font-size="34" font-weight="bold" fill="#3a86ff" font-family="Trebuchet MS,Segoe UI,sans-serif">b</text>
+      <text x="128" y="44" font-size="36" font-weight="bold" fill="#38b000" font-family="Trebuchet MS,Segoe UI,sans-serif">c</text>
+      <g transform="rotate(-38 150 120)"><rect x="118" y="112" width="58" height="16" rx="3" fill="#ffd23f" stroke="#c99700" stroke-width="2"/>
+        <rect x="176" y="112" width="12" height="16" rx="3" fill="#ff8fab"/><path d="M118 112 L102 120 L118 128 Z" fill="#f6d7a7"/><path d="M107 117.5 L102 120 L107 122.5 Z" fill="#3a2420"/></g>
+    </svg>`,
+    nat: `<svg viewBox="0 0 200 160" role="img" aria-label="Planta con flor, sol y mariquita">
+      <circle cx="100" cy="84" r="72" fill="#e6f4cf"/>
+      <g stroke="#ffb703" stroke-width="5" stroke-linecap="round"><line x1="46" y1="8" x2="46" y2="18"/><line x1="46" y1="62" x2="46" y2="72"/><line x1="14" y1="40" x2="24" y2="40"/><line x1="68" y1="40" x2="78" y2="40"/>
+        <line x1="23" y1="17" x2="30" y2="24"/><line x1="62" y1="56" x2="69" y2="63"/><line x1="23" y1="63" x2="30" y2="56"/><line x1="62" y1="24" x2="69" y2="17"/></g>
+      <circle cx="46" cy="40" r="16" fill="#ffd23f"/>
+      <path d="M112 128 C110 104 112 80 120 58" fill="none" stroke="#38a000" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="96" cy="100" rx="20" ry="9" transform="rotate(-25 96 100)" fill="#5fbf1a"/>
+      <ellipse cx="134" cy="94" rx="20" ry="9" transform="rotate(25 134 94)" fill="#5fbf1a"/>
+      <g fill="#ff5d8f"><circle cx="120" cy="40" r="11"/><circle cx="137" cy="52" r="11"/><circle cx="131" cy="71" r="11"/><circle cx="109" cy="71" r="11"/><circle cx="103" cy="52" r="11"/></g>
+      <circle cx="120" cy="57" r="10" fill="#ffd23f"/>
+      <path d="M86 124 L154 124 L146 152 L94 152 Z" fill="#e07a4f"/><rect x="82" y="118" width="76" height="10" rx="4" fill="#c4603a"/>
+      <g transform="translate(150 96)"><circle cx="0" cy="0" r="10" fill="#e5383b"/><circle cx="-9" cy="-4" r="5" fill="#222"/><line x1="0" y1="-10" x2="0" y2="10" stroke="#222" stroke-width="2"/>
+        <circle cx="4" cy="-3" r="2" fill="#222"/><circle cx="4" cy="5" r="2" fill="#222"/><circle cx="-4" cy="5" r="2" fill="#222"/></g>
+    </svg>`,
+    soc: `<svg viewBox="0 0 200 160" role="img" aria-label="Casa y bola del mundo">
+      <circle cx="100" cy="84" r="72" fill="#dcecfa"/>
+      <rect x="124" y="122" width="8" height="22" fill="#8b5a2b"/><rect x="104" y="142" width="48" height="8" rx="4" fill="#8b5a2b"/>
+      <circle cx="128" cy="72" r="46" fill="#5ab8f5" stroke="#1468a8" stroke-width="4"/>
+      <path d="M98 50 C108 40 124 44 126 54 C128 64 116 66 112 76 C108 86 96 84 94 72 C92 62 92 56 98 50 Z" fill="#5fbf1a"/>
+      <path d="M136 36 C148 34 162 44 164 58 C156 60 150 54 142 56 C134 58 130 46 136 36 Z" fill="#5fbf1a"/>
+      <path d="M132 86 C142 80 158 84 160 96 C154 108 140 112 134 104 C128 98 126 90 132 86 Z" fill="#5fbf1a"/>
+      <ellipse cx="128" cy="72" rx="20" ry="46" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+      <line x1="82" y1="72" x2="174" y2="72" stroke="#fff" stroke-width="2" opacity=".6"/>
+      <rect x="22" y="96" width="56" height="48" fill="#ffd6a5" stroke="#b5462e" stroke-width="4"/>
+      <path d="M14 100 L50 66 L86 100 Z" fill="#e5383b" stroke="#a4161a" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="42" y="116" width="16" height="28" rx="3" fill="#8b5a2b"/><rect x="28" y="106" width="12" height="12" fill="#90e0ef" stroke="#b5462e" stroke-width="2"/>
+      <rect x="62" y="106" width="12" height="12" fill="#90e0ef" stroke="#b5462e" stroke-width="2"/>
+    </svg>`,
+  };
+
+  /* ---------- Avisos (sin ventanas del navegador) ---------- */
+  function ask({emoji, text, sub = '', yes, no, danger = false}){
+    return new Promise(res => {
+      const m = $('#modal');
+      $('#mEmoji').textContent = emoji; $('#mText').textContent = text; $('#mSub').textContent = sub;
+      $('#mYes').textContent = yes; $('#mNo').textContent = no; $('#mNo').hidden = !no;
+      $('#mYes').classList.toggle('danger', danger);
+      const done = v => { m.hidden = true; m.onclick = $('#mYes').onclick = $('#mNo').onclick = null; res(v); };
+      $('#mYes').onclick = e => { e.stopPropagation(); done(true); };
+      $('#mNo').onclick = e => { e.stopPropagation(); done(false); };
+      m.onclick = e => { if (e.target === m) done(null); };
+      m.hidden = false;
+    });
+  }
+  function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); scrollTo(0, 0); }
+
+  /* ---------- Nombres de este dispositivo ---------- */
+  const nombres = () => { const n = store('app_nombres'); return Array.isArray(n) ? n : []; };
+  const yo = () => up(store('app_ultimo'));
+  function entrar(n){
+    n = up(n); if (!n) return;
+    store('app_nombres', [...new Set([n, ...nombres()])]);
+    store('app_ultimo', n);
+    location.hash = '';
+    route();
+  }
+  function pintaNombres(){
+    const list = $('#nameList'); list.innerHTML = '';
+    const ns = nombres();
+    $('#whoLabel').textContent = ns.length ? '¿Quién eres? Toca tu nombre' : '¿Cómo te llamas?';
+    ns.forEach(n => {
+      const row = el('div', 'namerow');
+      const b = el('button', 'namebtn'); b.textContent = n; b.onclick = () => entrar(n);
+      const x = el('button', 'namedel', '✕'); x.setAttribute('aria-label', 'Quitar ' + n);
+      x.onclick = async () => {
+        const ok = await ask({emoji:'👋', text:`¿Quitar a ${n} de la lista?`, sub:'Sus partidas no se borran: si vuelve a escribir su nombre, las verá otra vez.', yes:'Sí, quitar', no:'Cancelar', danger:true});
+        if (ok){ store('app_nombres', nombres().filter(x => x !== n)); if (yo() === n) store('app_ultimo', ''); pintaNombres(); }
+      };
+      row.append(b, x); list.appendChild(row);
+    });
+    const nuevo = !ns.length;
+    $('#newName').hidden = !nuevo; $('#btnNuevo').hidden = nuevo;
+  }
+  const inp = $('#nameInput');
+  inp.addEventListener('input', () => { const p = inp.selectionStart, u = inp.value.toLocaleUpperCase('es-ES'); if (u !== inp.value){ inp.value = u; try { inp.setSelectionRange(p, p); } catch(e){} } });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnEntrar').click(); });
+  $('#btnEntrar').onclick = () => { if (!up(inp.value)){ inp.focus(); return; } entrar(inp.value); inp.value = ''; };
+  $('#btnNuevo').onclick = () => { $('#newName').hidden = false; $('#btnNuevo').hidden = true; inp.value = ''; inp.focus(); };
+  $('#btnCambiar').onclick = () => { location.hash = 'nombre'; };
+  $('#btnAsig').onclick = () => { location.hash = ''; };
+
+  /* ---------- Progreso de un tema (lo que se ha guardado en este dispositivo) ---------- */
+  function progreso(t){
+    const g = (store('app_' + t.id + '_partidas') || []).filter(x => x && x.name === yo());
+    return {hechas: g.filter(x => x.done).length, medias: g.filter(x => !x.done).length};
+  }
+
+  /* ---------- Asignaturas ---------- */
+  function pintaAsignaturas(){
+    $('#hola').textContent = `¡Hola, ${yo()}! ¿Qué quieres repasar? 👇`;
+    const g = $('#asigGrid'); g.innerHTML = '';
+    ASIG.forEach(a => {
+      const n = TEMAS.filter(t => t.asig === a.id).length;
+      const c = el('button', 'asig');
+      c.style.setProperty('--uc', a.color); c.style.setProperty('--ub', a.fondo);
+      c.innerHTML = `<div class="adraw">${DIBUJO[a.id] || ''}</div><div class="aname">${esc(a.nombre)}</div><div class="ameta">${n ? n + (n === 1 ? ' tema' : ' temas') : 'Todavía sin temas'}</div>`;
+      c.onclick = () => { location.hash = a.id; };
+      g.appendChild(c);
+    });
+    show('#s-asig');
+  }
+
+  /* ---------- Temas de una asignatura ---------- */
+  function pintaTemas(a){
+    const draw = $('#temasDraw'); draw.innerHTML = DIBUJO[a.id] || '';
+    $('#temasTitle').textContent = a.nombre; $('#temasTitle').style.color = a.oscuro;
+    const ts = TEMAS.filter(t => t.asig === a.id).sort((x, y) => (x.tema || 0) - (y.tema || 0));
+    $('#temasSub').textContent = ts.length ? 'Elige un tema 👇' : '';
+    const g = $('#temasGrid'); g.innerHTML = '';
+    if (!ts.length) g.appendChild(el('div', 'empty', '🌱 Todavía no hay temas.<br>¡Muy pronto habrá juegos nuevos!'));
+    ts.forEach(t => {
+      const p = progreso(t), c = el('a', 'unit');
+      c.href = 'juego.html?t=' + encodeURIComponent(t.id);
+      c.style.setProperty('--uc', a.color);
+      c.innerHTML = `<div class="ue">${esc(t.emoji || a.emoji)}</div><div class="un">Tema ${esc(t.tema)}</div><div class="ut">${esc(t.titulo)}</div>
+        <div class="ub${p.medias ? ' paused' : ''}">${p.medias ? '⏸ Tienes una partida a medias' : p.hechas ? `✅ ${p.hechas} ${p.hechas === 1 ? 'partida hecha' : 'partidas hechas'}` : ''}</div>`;
+      g.appendChild(c);
+    });
+    document.querySelector('meta[name=theme-color]').content = a.color;
+    show('#s-temas');
+  }
+
+  /* ---------- Qué pantalla toca (#nombre, #mat, #len…) ---------- */
+  function route(){
+    const h = location.hash.slice(1);
+    document.querySelector('meta[name=theme-color]').content = '#ff9f1c';
+    if (h === 'nombre' || !yo()){ pintaNombres(); return show('#s-nombre'); }
+    const a = ASIG.find(x => x.id === h);
+    if (a) return pintaTemas(a);
+    pintaAsignaturas();
+  }
+  addEventListener('hashchange', route);
+  route();
+
+  /* ---------- Instalar la app ---------- */
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let prompt = null;
+  const botones = [$('#btnInstall'), $('#btnInstall2')];
+  const verInstalar = v => botones.forEach(b => b.hidden = !v);
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; verInstalar(true); });
+  addEventListener('appinstalled', () => verInstalar(false));
+  if (ios && !standalone) verInstalar(true);
+  botones.forEach(b => b.onclick = async () => {
+    if (prompt){ prompt.prompt(); await prompt.userChoice.catch(() => {}); prompt = null; verInstalar(false); return; }
+    ask({emoji:'📲', text:'Para instalarla en el iPad', sub:'Toca el botón «Compartir» (el cuadrado con la flecha hacia arriba) y elige «Añadir a pantalla de inicio».', yes:'¡Entendido!'});
+  });
+
+  /* ---------- Sin internet: guardar la app y todos los temas en el dispositivo ---------- */
+  if ('serviceWorker' in navigator && isSecureContext){
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.ready.then(r => { if (r.active) r.active.postMessage({guardar: TEMAS.map(t => 'temas/' + t.id + '.js?v=' + (t.v || 1))}); }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
