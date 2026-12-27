@@ -1,0 +1,236 @@
+/* =====================================================================
+   CIENCIAS NATURALES · 2º · TEMA 3: Me importan los animales
+   Seres vivos · Clasificamos animales · Mamíferos y aves · Reptiles y
+   anfibios · Peces e invertebrados · Observamos y respetamos
+   ===================================================================== */
+const CONFIG = { logo:'🐘🐦🐢🐸🐟🐞' };
+
+const UNITS = [
+{
+  id:'seres', num:1, title:'Los seres vivos', emoji:'🌱', color:'#5a9e12',
+  questions:[
+    {t:'choice', q:'¿Qué hacen todos los seres vivos?', opts:[T('Se nutren, reaccionan y se reproducen', 1),
+      T('Hablan, leen y escriben', 0, 'Eso solo lo hacemos las personas. Todos los seres vivos se nutren, reaccionan y se reproducen.'),
+      T('Vuelan, nadan y corren', 0, 'No todos los seres vivos se mueven así: las plantas no corren. Lo que hacen todos es nutrirse, reaccionar y reproducirse.')],
+      info:'Esas son las funciones vitales.'},
+    {t:'classify', q:'¿Es un ser vivo o un ser inerte? Arrastra.', bins:[{e:'🌱', name:'Ser vivo'}, {e:'⛰️', name:'Ser inerte'}],
+      items:[{e:'🐶', txt:'perro', bin:0}, {e:'🌵', txt:'cactus', bin:0}, {e:'🍄', txt:'seta', bin:0}, {e:'🐛', txt:'gusano', bin:0},
+        {e:'🚗', txt:'coche', bin:1, why:'Un coche no come, no crece y no tiene crías: es un ser inerte.'}, {e:'💧', txt:'agua', bin:1, why:'El agua no se nutre ni se reproduce: es inerte, aunque los seres vivos la necesiten.'},
+        {e:'⚽', txt:'pelota', bin:1, why:'La pelota no está viva: no come ni se reproduce.'}],
+      info:'Los seres inertes no se nutren, no reaccionan y no se reproducen.'},
+    {t:'classify', q:'¿Es un animal, una planta u otro ser vivo? Arrastra.', bins:[{e:'🐾', name:'Animales'}, {e:'🌳', name:'Plantas'}, {e:'🔬', name:'Otros seres vivos'}],
+      items:[{e:'🐱', txt:'gato', bin:0}, {e:'🕷️', txt:'araña', bin:0}, {e:'🌹', txt:'rosa', bin:1}, {e:'🌲', txt:'pino', bin:1},
+        {e:'🍄', txt:'seta', bin:2, why:'La seta no es una planta: es un hongo, otro tipo de ser vivo.'}, {e:'🦠', txt:'microbio', bin:2, why:'Los microbios son seres vivos muy pequeños: no son animales ni plantas.'},
+        {e:'🌿', txt:'alga', bin:2, why:'En el libro, las algas están con los otros seres vivos, junto a las setas y los microbios.'}],
+      info:'Hay seres vivos que no son animales ni plantas: algas, hongos (setas) y microbios.'},
+    {t:'tfgroup', q:'¿Verdadero o falso?', items:[
+      {txt:'Para nutrirse, los seres vivos toman alimentos, agua y oxígeno.', a:true, why:'Es verdad: y también expulsan desechos.'},
+      {txt:'Las plantas no reaccionan a nada.', a:false, why:'Es falso: por ejemplo, crecen hacia la luz.'},
+      {txt:'Las plantas nacen de semillas.', a:true, why:'Es verdad: de una semilla nace una planta hija.'},
+      {txt:'Una piedra es un ser vivo.', a:false, why:'Es falso: la piedra no se nutre, no reacciona y no se reproduce.'}], info:'¡Muy bien!'},
+    {t:'match', q:'Une cada ejemplo con su función vital.', pairs:[[{e:'🍎', txt:'Un niño come una manzana'}, 'Se nutre'], [{e:'🐸', txt:'La rana huye de la culebra'}, 'Reacciona'],
+      [{e:'🐣', txt:'Un pollito sale del huevo'}, 'Se reproduce']], info:'Nutrirse, reaccionar y reproducirse.'},
+    {t:'choice', q:'La planta crece hacia la luz de la ventana. ¿Qué está haciendo?', opts:[T('Reaccionar', 1),
+      T('Reproducirse', 0, 'Reproducirse es tener hijos o semillas. Crecer hacia la luz es reaccionar a lo que ocurre.'),
+      T('Nada, las plantas no hacen nada', 0, 'Las plantas sí reaccionan: buscan la luz.')], info:'Reacciona a la luz.'},
+    {t:'choice', q:'¿Qué necesitan las plantas para vivir?', opts:[T('Agua, tierra, aire y luz', 1),
+      T('Solo agua', 0, 'El agua es importante, pero también necesitan tierra, aire y luz.'), T('Comer otros seres vivos', 0, 'Eso lo hacen los animales. Las plantas necesitan agua, tierra, aire y luz.')],
+      info:'Agua, tierra, aire y luz.'},
+    {t:'multi', q:'¿Qué tienen los animales? Toca todas.', opts:[T('Sentidos', 1), T('Músculos', 1), T('Se alimentan de otros seres vivos', 1),
+      T('Nacen de semillas', 0, 'Los animales nacen de huevos o de la tripa de su mamá. Las semillas son de las plantas.')], info:'Por eso se mueven y notan lo que pasa.'},
+    {t:'tf', q:'Las personas también somos seres vivos.', a:true, why:'Es verdad: nos nutrimos, reaccionamos y nos reproducimos.', info:'¡Y somos animales!'},
+    {t:'choice', q:'¿Cómo nacen los animales?', opts:[T('De huevos o de la tripa de su mamá', 1),
+      T('De semillas', 0, 'De las semillas nacen las plantas, no los animales.'), T('De las piedras', 0, 'Las piedras son seres inertes: de ellas no nace nada.')],
+      info:'Así se reproducen los animales.'},
+    {t:'multi', q:'¿Qué son seres inertes? Toca todos.', opts:[o('🏠', 'casa', 1), o('💧', 'agua', 1), o('🚗', 'coche', 1),
+      o('🌲', 'pino', 0, 'El pino es una planta: es un ser vivo.'), o('🍄', 'seta', 0, 'La seta es un hongo: es un ser vivo.')], info:'Los seres inertes no tienen vida.'}
+  ]
+},
+{
+  id:'clasificar', num:2, title:'Clasificamos animales', emoji:'🗂️', color:'#ff7b00',
+  questions:[
+    {t:'choice', q:'¿Qué es un animal vertebrado?', opts:[T('Un animal con esqueleto y columna vertebral dentro del cuerpo', 1),
+      T('Un animal que vuela', 0, 'Volar no tiene que ver: los vertebrados tienen esqueleto y columna vertebral.'),
+      T('Un animal sin huesos', 0, 'Es al revés: los que no tienen esqueleto son los invertebrados.')], info:'La columna vertebral es la espina de la espalda.'},
+    {t:'classify', q:'¿Vertebrado o invertebrado? Arrastra.', bins:[{e:'🦴', name:'Vertebrados'}, {e:'🐌', name:'Invertebrados'}],
+      items:[{e:'🐱', txt:'gato', bin:0}, {e:'🦅', txt:'águila', bin:0}, {e:'🐸', txt:'rana', bin:0}, {e:'🐟', txt:'atún', bin:0},
+        {e:'🐌', txt:'caracol', bin:1, why:'El caracol no tiene esqueleto por dentro: es invertebrado.'}, {e:'🕷️', txt:'araña', bin:1, why:'La araña no tiene columna vertebral: es invertebrada.'},
+        {e:'🐙', txt:'pulpo', bin:1, why:'El pulpo no tiene huesos: es invertebrado.'}, {e:'🦋', txt:'mariposa', bin:1, why:'La mariposa no tiene esqueleto por dentro: es invertebrada.'}],
+      info:'Vertebrados: con columna vertebral.'},
+    {t:'classify', q:'¿Vivíparo u ovíparo? Arrastra.', bins:[{e:'🤰', name:'Vivíparos'}, {e:'🥚', name:'Ovíparos'}],
+      items:[{e:'🐴', txt:'caballo', bin:0}, {e:'🐻', txt:'oso', bin:0}, {e:'🐋', txt:'ballena', bin:0, why:'La ballena es un mamífero: su cría nace de la tripa de la mamá.'},
+        {e:'🐊', txt:'cocodrilo', bin:1}, {e:'🐦', txt:'mirlo', bin:1}, {e:'🐢', txt:'tortuga', bin:1}],
+      info:'Vivíparos: nacen de la tripa de la mamá. Ovíparos: nacen de huevos.'},
+    {t:'classify', q:'¿Qué comen? Arrastra.', bins:[{e:'🥩', name:'Carnívoros'}, {e:'🌿', name:'Herbívoros'}, {e:'🍽️', name:'Omnívoros'}],
+      items:[{e:'🦁', txt:'león', bin:0}, {e:'🦈', txt:'tiburón', bin:0}, {e:'🐄', txt:'vaca', bin:1}, {e:'🐰', txt:'conejo', bin:1},
+        {e:'🐻', txt:'oso', bin:2, why:'El oso come plantas, frutas, miel… y también animales: es omnívoro.'}, {e:'🐖', txt:'cerdo', bin:2, why:'El cerdo come de todo: plantas y animales.'}],
+      info:'Carnívoros: animales. Herbívoros: plantas. Omnívoros: plantas y animales.'},
+    {t:'match', q:'Une cada palabra con lo que significa.', pairs:[['Carnívoros','Comen animales'], ['Herbívoros','Comen plantas'], ['Omnívoros','Comen plantas y animales'],
+      ['Ovíparos','Nacen de huevos']], info:'¡Ya sabes clasificar animales!'},
+    {t:'choice', q:'Un vertebrado, ovíparo y omnívoro… ¿cuál es?', opts:[o('🐓', 'La gallina', 1),
+      o('🐄', 'La vaca', 0, 'La vaca es vivípara (nace de la tripa de su mamá) y herbívora.'), o('🐌', 'El caracol', 0, 'El caracol es invertebrado: no tiene columna vertebral.')],
+      info:'La gallina tiene huesos, pone huevos y come de todo.'},
+    {t:'choice', q:'Un vertebrado, vivíparo y herbívoro… ¿cuál es?', opts:[o('🐴', 'El caballo', 1),
+      o('🦁', 'El león', 0, 'El león es carnívoro: come otros animales.'), o('🐊', 'El cocodrilo', 0, 'El cocodrilo nace de un huevo (es ovíparo) y es carnívoro.')],
+      info:'El caballo come hierba y nace de la tripa de su mamá.'},
+    {t:'choice', q:'Un invertebrado, ovíparo y carnívoro… ¿cuál es?', opts:[o('🕷️', 'La araña', 1),
+      o('🐶', 'El perro', 0, 'El perro es vertebrado: tiene esqueleto y columna.'), o('🐌', 'El caracol', 0, 'El caracol come plantas: es herbívoro.')],
+      info:'La araña caza insectos y pone huevos.'},
+    {t:'tf', q:'Clasificar animales nos ayuda a entender cómo son.', a:true, why:'Es verdad: al agruparlos, los conocemos mejor.', info:'¡Clasificar es conocer!'},
+    {t:'tf', q:'Los invertebrados tienen columna vertebral.', a:false, why:'Es falso: «in-vertebrado» quiere decir que no tiene columna vertebral.', info:'No tienen esqueleto por dentro.'},
+    {t:'classify', q:'¿Tiene alas o no? Arrastra.', bins:[{e:'🦋', name:'Con alas'}, {e:'🐾', name:'Sin alas'}],
+      items:[{e:'🦇', txt:'murciélago', bin:0, why:'El murciélago es un mamífero, pero tiene alas.'}, {e:'🐝', txt:'abeja', bin:0}, {e:'🐧', txt:'pingüino', bin:0, why:'El pingüino no vuela, ¡pero sí tiene alas!'},
+        {e:'🐍', txt:'serpiente', bin:1}, {e:'🐟', txt:'pez', bin:1}, {e:'🐘', txt:'elefante', bin:1}], info:'Esta forma de clasificar junta animales muy distintos.'}
+  ]
+},
+{
+  id:'mamaves', num:3, title:'Mamíferos y aves', emoji:'🐘', color:'#e5383b',
+  questions:[
+    {t:'fill', q:'Completa.', lines:['Los mamíferos son vertebrados que [maman] leche de sus madres al nacer.', 'Están cubiertos de [pelo].', 'La mayoría son [vivíparos] y tienen cuatro extremidades.'],
+      extra:['plumas', 'ovíparos'], info:'Como el perro.'},
+    {t:'fill', q:'Completa.', lines:['Las aves son vertebrados [ovíparos].', 'Tienen el cuerpo cubierto de [plumas].', 'Tienen dos [alas] y dos patas, y un pico.'],
+      extra:['pelo', 'vivíparos'], info:'Como la cigüeña.'},
+    {t:'multi', q:'¿Qué animales son mamíferos? Toca todos.', opts:[o('🐶', 'perro', 1), o('🦒', 'jirafa', 1), o('🐋', 'ballena', 1), o('🦇', 'murciélago', 1),
+      o('🦅', 'águila', 0, 'El águila tiene plumas y pone huevos: es un ave.'), o('🐢', 'tortuga', 0, 'La tortuga tiene escamas y pone huevos: es un reptil.')],
+      info:'La ballena vive en el mar y el murciélago vuela, pero los dos maman leche: son mamíferos.'},
+    {t:'choice', q:'¿Cuál de estos mamíferos vive en el mar?', opts:[o('🐋', 'La ballena', 1), o('🐖', 'El cerdo', 0, 'El cerdo vive en tierra, en la granja.'),
+      o('🐘', 'El elefante', 0, 'El elefante vive en tierra.')], info:'La ballena es un mamífero marino.'},
+    {t:'choice', q:'¿Cuál de estos mamíferos puede volar?', opts:[o('🦇', 'El murciélago', 1), o('🐰', 'El conejo', 0, 'El conejo salta, pero no vuela.'),
+      o('🐒', 'El chimpancé', 0, 'El chimpancé trepa, pero no vuela.')], info:'El murciélago tiene alas.'},
+    {t:'multi', q:'¿Qué animales son aves? Toca todos.', opts:[o('🦅', 'águila', 1), o('🐧', 'pingüino', 1), o('🦆', 'pato', 1), o('🦉', 'búho', 1),
+      o('🦇', 'murciélago', 0, 'El murciélago vuela, pero tiene pelo y mama leche: es un mamífero.'), o('🦋', 'mariposa', 0, 'La mariposa vuela, pero no tiene plumas: es un invertebrado.')],
+      info:'Todas las aves tienen plumas.'},
+    {t:'choice', q:'¿Qué ave no vuela y vive en el mar?', opts:[o('🐧', 'El pingüino', 1), o('🦅', 'El águila', 0, 'El águila vuela muy alto y vive en las montañas.'),
+      o('🦆', 'El pato', 0, 'El pato sí puede volar.')], info:'El pingüino usa sus alas para nadar.'},
+    {t:'tf', q:'Todas las aves pueden volar.', a:false, why:'Es falso: el pingüino y el avestruz son aves y no vuelan.', info:'La mayoría vuela, pero no todas.'},
+    {t:'tf', q:'Los mamíferos toman leche de su madre cuando nacen.', a:true, why:'Es verdad: por eso se llaman mamíferos, porque maman.', info:'¡Maman leche!'},
+    {t:'choice', q:'¿Por qué el pico y las patas del pato son distintos de los del águila?', opts:[T('Porque el pato nada y come en el agua, y el águila caza', 1),
+      T('Porque el pato es un mamífero', 0, 'El pato es un ave, igual que el águila. Su pico y sus patas son distintos porque viven de forma diferente.'),
+      T('Porque el águila no tiene patas', 0, 'El águila sí tiene patas, con garras fuertes para cazar.')], info:'El pato tiene patas para nadar; el águila, garras para cazar.'},
+    {t:'classify', q:'¿Mamífero o ave? Arrastra.', bins:[{e:'🐄', name:'Mamífero'}, {e:'🐦', name:'Ave'}],
+      items:[{e:'🐄', txt:'vaca', bin:0}, {e:'🐻', txt:'oso', bin:0}, {e:'🐬', txt:'delfín', bin:0, why:'El delfín vive en el mar, pero mama leche: es un mamífero.'},
+        {e:'🐓', txt:'gallina', bin:1}, {e:'🦉', txt:'búho', bin:1}, {e:'🦆', txt:'pato', bin:1}], info:'Pelo y leche, o plumas y huevos.'}
+  ]
+},
+{
+  id:'repanf', num:4, title:'Reptiles y anfibios', emoji:'🐸', color:'#38b000',
+  questions:[
+    {t:'fill', q:'Completa.', lines:['Los reptiles son vertebrados con el cuerpo cubierto de [escamas].', 'La mayoría son [ovíparos].', 'La mayoría tienen cuatro [patas].'],
+      extra:['plumas', 'alas'], info:'Como las lagartijas.'},
+    {t:'fill', q:'Completa.', lines:['Los anfibios son vertebrados con la piel [desnuda] y muy fina.', 'Son ovíparos y ponen sus huevos en el [agua].'],
+      extra:['tierra', 'escamas'], info:'Como la rana.'},
+    {t:'order', q:'Ordena la vida de la rana.', steps:[{e:'🥚',txt:'Huevos'}, {e:'〰️',txt:'Renacuajo'}, {e:'🦵',txt:'Renacuajo con patas'}, {e:'🐸',txt:'Rana'}],
+      info:'La rana cambia mucho al crecer.'},
+    {t:'choice', q:'¿Por qué los anfibios deben vivir junto al agua dulce o en sitios muy húmedos?', opts:[T('Porque sus huevos y sus crías deben estar en el agua', 1),
+      T('Porque les gusta bañarse', 0, 'No es por gusto: sus huevos y sus renacuajos solo pueden vivir en el agua.'),
+      T('Porque no tienen patas', 0, 'Las ranas sí tienen patas. Necesitan el agua para sus huevos y sus crías.')], info:'Y su piel fina necesita humedad.'},
+    {t:'classify', q:'¿Reptil o anfibio? Arrastra.', bins:[{e:'🐊', name:'Reptil'}, {e:'🐸', name:'Anfibio'}],
+      items:[{e:'🐍', txt:'serpiente', bin:0}, {e:'🐊', txt:'cocodrilo', bin:0}, {e:'🐢', txt:'tortuga', bin:0}, {e:'🦎', txt:'lagartija', bin:0},
+        {e:'🐸', txt:'rana', bin:1}, {e:'', txt:'sapo', bin:1, why:'El sapo tiene la piel desnuda y pone los huevos en el agua: es un anfibio.'}, {e:'', txt:'tritón', bin:1, why:'El tritón vive junto al agua y tiene la piel fina y desnuda: es un anfibio.'}],
+      info:'Escamas: reptil. Piel desnuda: anfibio.'},
+    {t:'choice', q:'Adivina: «Alargado es nuestro cuerpo y no hay ni rastro de patas». ¿Quiénes somos?', opts:[o('🐍', 'Las serpientes', 1),
+      o('🐊', 'Los cocodrilos', 0, 'Los cocodrilos tienen cuatro patas.'), o('🐢', 'Las tortugas', 0, 'Las tortugas tienen patas y caparazón.')], info:'Las serpientes no tienen patas.'},
+    {t:'choice', q:'Adivina: «Tenemos caparazón y en nuestra boca sin dientes hay un pico». ¿Quiénes somos?', opts:[o('🐢', 'Las tortugas', 1),
+      o('🐍', 'Las serpientes', 0, 'Las serpientes no tienen caparazón.'), o('🐊', 'Los cocodrilos', 0, 'Los cocodrilos tienen muchos dientes afilados y no tienen caparazón.')],
+      info:'Las tortugas tienen pico y caparazón.'},
+    {t:'choice', q:'Adivina: «Junto al agua nos verás, somos grandes y nuestra dentadura es afilada». ¿Quiénes somos?', opts:[o('🐊', 'Los cocodrilos', 1),
+      o('🦎', 'Las lagartijas', 0, 'Las lagartijas son pequeñas.'), o('🐢', 'Las tortugas', 0, 'Las tortugas no tienen dientes: tienen pico.')], info:'¡Cuidado con sus dientes!'},
+    {t:'tf', q:'Las serpientes son reptiles aunque no tengan patas.', a:true, why:'Es verdad: tienen escamas y la mayoría ponen huevos, como los demás reptiles.', info:'La mayoría de los reptiles tienen patas, pero no todos.'},
+    {t:'tf', q:'Los anfibios tienen el cuerpo cubierto de escamas.', a:false, why:'Es falso: los anfibios tienen la piel desnuda y muy fina. Las escamas son de los reptiles.', info:'Piel desnuda y fina.'},
+    {t:'choice', q:'¿Cómo se llama la cría de la rana?', opts:[T('Renacuajo', 1), T('Pollito', 0, 'El pollito es la cría de la gallina.'), T('Ranita de leche', 0, 'Las ranas no toman leche: eso lo hacen los mamíferos.')],
+      info:'Vive en el agua y tiene cola.'}
+  ]
+},
+{
+  id:'pecesinv', num:5, title:'Peces e invertebrados', emoji:'🐟', color:'#1d8fd6',
+  questions:[
+    {t:'fill', q:'Completa.', lines:['Los peces son vertebrados que viven en el [agua] y respiran en ella.', 'La mayoría tienen [escamas] en la piel.', 'Tienen [aletas] para nadar y son ovíparos.'],
+      extra:['plumas', 'patas'], info:'Como el barbo.'},
+    {t:'multi', q:'¿Cuáles son peces? Toca todos.', opts:[o('🦈', 'tiburón', 1), o('🐟', 'atún', 1), o('🐠', 'pez payaso', 1),
+      o('🐬', 'delfín', 0, 'El delfín vive en el mar, pero mama leche: es un mamífero.'), o('🐙', 'pulpo', 0, 'El pulpo no tiene esqueleto ni aletas con escamas: es un invertebrado.')],
+      info:'¡No todo lo que nada es un pez!'},
+    {t:'choice', q:'¿Cuál de estos peces no vive en el mar?', opts:[T('La trucha', 1), T('La merluza', 0, 'La merluza vive en el mar.'), T('La anchoa', 0, 'La anchoa vive en el mar.')],
+      info:'La trucha vive en los ríos.'},
+    {t:'tf', q:'Los invertebrados son los animales más abundantes.', a:true, why:'Es verdad: hay muchísimos más invertebrados que vertebrados.', info:'¡Hay muchos tipos!'},
+    {t:'match', q:'Une cada invertebrado con cómo es.', pairs:[[{e:'🐞', txt:'Insecto'}, 'Coraza con piezas, patas y a veces alas'], [{e:'🐌', txt:'Caracol'}, 'Cuerpo musculoso, con o sin concha'],
+      [{e:'⭐', txt:'Estrella de mar'}, 'Forma de estrella y coraza espinosa'], [{e:'', txt:'Medusa'}, 'Forma de saco y tentáculos venenosos'], [{e:'', txt:'Lombriz'}, 'Forma alargada, sin concha ni caparazón']],
+      info:'¡Cuántos invertebrados distintos!'},
+    {t:'classify', q:'¿Vertebrado o invertebrado del mar? Arrastra.', bins:[{e:'🦴', name:'Vertebrados'}, {e:'🐚', name:'Invertebrados'}],
+      items:[{e:'🦈', txt:'tiburón', bin:0}, {e:'🐬', txt:'delfín', bin:0}, {e:'🐟', txt:'merluza', bin:0},
+        {e:'🦀', txt:'cangrejo', bin:1, why:'El cangrejo tiene una coraza por fuera, pero no tiene huesos dentro: es invertebrado.'}, {e:'🦑', txt:'calamar', bin:1}, {e:'🐙', txt:'pulpo', bin:1}],
+      info:'En la pescadería hay de los dos tipos.'},
+    {t:'choice', q:'¿Qué tienen las medusas?', opts:[T('Tentáculos venenosos', 1), T('Escamas y aletas', 0, 'Eso es de los peces. Las medusas tienen forma de saco y tentáculos.'),
+      T('Plumas', 0, 'Las plumas son de las aves.')], info:'¡No hay que tocarlas!'},
+    {t:'multi', q:'¿Qué invertebrados pueden volar? Toca todos.', opts:[o('🦋', 'mariposa', 1), o('🐝', 'abeja', 1), o('🐞', 'mariquita', 1),
+      o('🐌', 'caracol', 0, 'El caracol no tiene alas.'), o('🕷️', 'araña', 0, 'La araña no tiene alas.')], info:'Muchos insectos tienen alas.'},
+    {t:'choice', q:'El erizo de mar es…', opts:[T('un invertebrado con forma de bola y coraza espinosa', 1),
+      T('un pez', 0, 'El erizo de mar no tiene esqueleto ni aletas: es un invertebrado.'), T('un mamífero', 0, 'No tiene pelo ni mama leche: es un invertebrado.')],
+      info:'Como la estrella de mar.'},
+    {t:'tf', q:'El delfín es un pez.', a:false, why:'Es falso: el delfín vive en el mar, pero respira aire, nace de la tripa de su madre y mama leche: es un mamífero.',
+      info:'¡No todo lo que nada es un pez!'},
+    {t:'spell', e:'🐟', q:'Ordena las letras: NATÚ', word:'ATÚN', info:'El atún vive en el mar.'},
+    {t:'spell', e:'🐟', q:'Ordena las letras: RACHUT', word:'TRUCHA', info:'La trucha vive en el río.'}
+  ]
+},
+{
+  id:'respeto', num:6, title:'Observamos y respetamos', emoji:'🔎', color:'#8338ec',
+  questions:[
+    {t:'choice', q:'¿Qué usamos para observar animales muy pequeños?', opts:[o('🔍', 'La lupa', 1),
+      o('🔭', 'Los prismáticos', 0, 'Los prismáticos son para ver animales que están lejos.'), o('📷', 'Nada, se ven bien', 0, 'Algunos son tan pequeños que necesitamos una lupa.')],
+      info:'La lupa hace las cosas más grandes.'},
+    {t:'choice', q:'¿Qué usamos para observar animales que están lejos o que huyen si nos acercamos?', opts:[T('Los prismáticos', 1),
+      T('La lupa', 0, 'La lupa sirve para cosas pequeñas que están cerca.'), T('Una red para cazarlos', 0, '¡No! Hay que observarlos sin molestarlos.')],
+      info:'Con prismáticos no los molestamos.'},
+    {t:'choice', q:'¿Por qué debemos respetar a todos los animales?', opts:[T('Porque todos son importantes en la naturaleza', 1),
+      T('Solo si son bonitos', 0, 'Todos los animales son importantes, aunque no nos parezcan bonitos.'),
+      T('Solo si son mascotas', 0, 'También hay que respetar a los animales salvajes, no solo a las mascotas.')], info:'Al conocerlos, aprendemos que todos son importantes.'},
+    {t:'tf', q:'Hay animales «malos» que no sirven para nada.', a:false, why:'Es falso: arañas, medusas, serpientes… todos tienen su papel en la naturaleza. No hay que matarlos por creer que son malos.',
+      info:'Todos son importantes.'},
+    {t:'multi', q:'¿Qué debemos hacer para respetar a los animales? Toca todas.', opts:[T('No ensuciar su hogar', 1), T('Observarlos sin molestarlos', 1), T('No pescar ni cazar más de la cuenta', 1),
+      T('Matarlos si nos dan miedo', 0, 'Que nos dé miedo no es motivo para hacerles daño.'), T('Llevarnos los animales del mar a casa', 0, 'Su hogar es el mar: hay que dejarlos vivir allí.')],
+      info:'Respetar es cuidar.'},
+    {t:'choice', q:'¿Dónde puedes ver muchos animales marinos sin bajar al mar?', opts:[T('En la pescadería', 1), T('En la panadería', 0, 'En la panadería hay pan, no animales marinos.'),
+      T('En la frutería', 0, 'En la frutería hay frutas.')], info:'Allí hay peces y también invertebrados marinos.'},
+    {t:'tf', q:'Observar a los seres vivos nos ayuda a conocerlos y a respetarlos más.', a:true, why:'Es verdad: cuanto más los conocemos, más los respetamos.', info:'¡Observar es aprender!'},
+    {t:'choice', q:'Jane Goodall es una científica famosa. ¿Qué animales estudió?', opts:[o('🐒', 'Los chimpancés', 1), o('🐧', 'Los pingüinos', 0, 'Jane Goodall estudió a los chimpancés en África.'),
+      o('🐍', 'Las serpientes', 0, 'Jane Goodall estudió a los chimpancés.')], info:'Los observó durante muchos años.'}
+  ]
+}
+];
+
+/* ---------- FICHAS (como las de clase) ---------- */
+const FICHAS_DATA = [
+[ // FICHA 1
+  {sec:'seres', t:'classify', q:'Escribe dos ejemplos de cada tipo.', bins:[{e:'🐾', name:'Animales'}, {e:'🌳', name:'Plantas'}, {e:'🔬', name:'Otros seres vivos'}, {e:'🚗', name:'Seres inertes'}],
+    items:[{e:'🐶', txt:'perro', bin:0}, {e:'🕷️', txt:'araña', bin:0}, {e:'🌵', txt:'cactus', bin:1}, {e:'🌹', txt:'rosa', bin:1}, {e:'🍄', txt:'seta', bin:2}, {e:'🦠', txt:'microbio', bin:2},
+      {e:'💧', txt:'agua', bin:3}, {e:'🚗', txt:'coche', bin:3}], info:'¡Muy bien!'},
+  {sec:'clasificar', t:'classify', q:'Clasifica: ¿cómo nacen?', bins:[{e:'🤰', name:'Vivíparos'}, {e:'🥚', name:'Ovíparos'}],
+    items:[{e:'🐶', txt:'perro', bin:0}, {e:'🐄', txt:'vaca', bin:0}, {e:'🐓', txt:'gallina', bin:1}, {e:'🐍', txt:'serpiente', bin:1}], info:'¡Bien!'},
+  {sec:'mamaves', t:'choice', q:'¿Qué animal es un mamífero?', opts:[o('🐋', 'ballena', 1), o('🦈', 'tiburón', 0, 'El tiburón es un pez.'), o('🦅', 'águila', 0, 'El águila es un ave.')], info:'La ballena mama leche.'},
+  {sec:'pecesinv', t:'multi', q:'Escribe el nombre de un invertebrado que pueda volar.', opts:[o('🦋', 'mariposa', 1), o('🐝', 'abeja', 1), o('🐦', 'gorrión', 0, 'El gorrión vuela, pero es un ave: es vertebrado.')],
+    info:'Mariposas, abejas, moscas…'},
+  {sec:'repanf', t:'multi', q:'Toca dos vertebrados sin patas.', opts:[o('🐍', 'serpiente', 1), o('🐟', 'pez', 1), o('🐊', 'cocodrilo', 0, 'El cocodrilo tiene cuatro patas.'),
+    o('🐌', 'caracol', 0, 'El caracol no tiene patas, pero es invertebrado.')], info:'Serpientes y peces.'}
+],
+[ // FICHA 2
+  {sec:'repanf', t:'order', q:'Mira los dibujos y cuenta la historia de la vida de la rana.', steps:[{e:'🥚',txt:'Huevos'}, {e:'〰️',txt:'Renacuajo'}, {e:'🦵',txt:'Renacuajo con patas'}, {e:'🐸',txt:'Rana'}],
+    info:'¡Muy bien!'},
+  {sec:'mamaves', t:'fill', q:'Completa.', lines:['Las aves tienen el cuerpo cubierto de [plumas], dos alas, dos patas y un [pico].'], extra:['pelo', 'escamas'], info:'¡Bien!'},
+  {sec:'clasificar', t:'classify', q:'¿Qué comen?', bins:[{e:'🥩', name:'Carnívoros'}, {e:'🌿', name:'Herbívoros'}, {e:'🍽️', name:'Omnívoros'}],
+    items:[{e:'🦈', txt:'tiburón', bin:0}, {e:'🐴', txt:'caballo', bin:1}, {e:'🐖', txt:'cerdo', bin:2}], info:'¡Bien!'},
+  {sec:'pecesinv', t:'match', q:'Une cada invertebrado con cómo es.', pairs:[[{e:'🐞', txt:'Insecto'}, 'Coraza con piezas y patas'], [{e:'⭐', txt:'Estrella de mar'}, 'Coraza espinosa'],
+    [{e:'', txt:'Medusa'}, 'Tentáculos venenosos']], info:'¡Muy bien!'},
+  {sec:'respeto', t:'choice', q:'¿Qué usarías para observar un pájaro que está lejos?', opts:[T('Los prismáticos', 1), T('La lupa', 0, 'La lupa es para cosas pequeñas que están cerca.')], info:'Así no lo asustamos.'}
+],
+[ // FICHA 3
+  {sec:'seres', t:'tfgroup', q:'¿Verdadero o falso?', items:[{txt:'Los seres vivos se nutren, reaccionan y se reproducen.', a:true}, {txt:'La seta es una planta.', a:false, why:'La seta es un hongo.'},
+    {txt:'El agua es un ser vivo.', a:false, why:'El agua es un ser inerte.'}], info:'¡Bien!'},
+  {sec:'clasificar', t:'choice', q:'¿Qué animal es invertebrado?', opts:[o('🐙', 'pulpo', 1), o('🐸', 'rana', 0, 'La rana tiene esqueleto: es vertebrada.'), o('🐦', 'pájaro', 0, 'Los pájaros son vertebrados.')],
+    info:'El pulpo no tiene huesos.'},
+  {sec:'repanf', t:'classify', q:'¿Reptil o anfibio?', bins:[{e:'🐊', name:'Reptil'}, {e:'🐸', name:'Anfibio'}],
+    items:[{e:'🦎', txt:'lagartija', bin:0}, {e:'🐢', txt:'tortuga', bin:0}, {e:'🐸', txt:'rana', bin:1}, {e:'', txt:'tritón', bin:1}], info:'¡Bien!'},
+  {sec:'pecesinv', t:'tf', q:'Los peces respiran en el agua.', a:true, why:'Es verdad: viven y respiran en el agua.', info:'¡Bien!'},
+  {sec:'respeto', t:'multi', q:'¿Por qué debemos respetar a los animales? Toca las correctas.', opts:[T('Todos son importantes', 1), T('Forman parte de la naturaleza, como nosotros', 1),
+    T('Solo los bonitos importan', 0, 'Todos importan, aunque no nos parezcan bonitos.')], info:'¡Hay que cuidarlos!'}
+]
+];

@@ -78,6 +78,8 @@ function numLines(box, lines, onDone){
 /* ---------- ¿Por qué está mal? (ejercicios de mates) ---------- */
 const PL = ['unidades', 'decenas', 'centenas'];
 const dig = (n, p) => Math.floor(n / 10 ** p) % 10;
+/* En una resta, ¿la columna p ha prestado 1 a la de su derecha? (1 o 0) */
+function prestado(a, b, p){ let br = 0; for (let k = 0; k < p; k++) br = dig(a, k) - br < dig(b, k) ? 1 : 0; return br; }
 function cduTxt(n){
   const c = Math.floor(n / 100), d = dig(n, 1), u = n % 10, x = [];
   if (c) x.push(c + (c === 1 ? ' centena es ' : ' centenas son ') + c * 100);
@@ -94,7 +96,12 @@ function opWhy(a, b, sub, v){
     if (v === nc && nc !== a + b) return 'Te has olvidado de la llevada. Cuando una columna suma 10 o más, escribes las unidades y te llevas 1 a la columna de la izquierda.';
   }
   const ua = a % 10, ub = b % 10;
-  if (sub && ua < ub) return v + ' no es el resultado de ' + a + ' − ' + b + '. Hazlo paso a paso, empezando por las unidades.';
+  if (sub && ua < ub){
+    let alReves = 0; for (let p = 0; p < 3; p++) alReves += Math.abs(dig(a, p) - dig(b, p)) * 10 ** p;
+    if (v === alReves) return 'Has restado al revés en las unidades (' + ub + ' − ' + ua + '). Arriba hay ' + ua + ' y no le puedes quitar ' + ub + ': cambia 1 decena por 10 unidades.';
+    if (v === a - b + 10) return 'Casi: te has olvidado de que cambiaste 1 decena por 10 unidades. En las decenas, arriba queda una menos.';
+    return v + ' no es el resultado de ' + a + ' − ' + b + '. A ' + ua + ' no le puedes quitar ' + ub + ': cambia 1 decena por 10 unidades y haz ' + (ua + 10) + ' − ' + ub + ' = ' + (ua + 10 - ub) + '.';
+  }
   return v + ' no es el resultado de ' + a + (sub ? ' − ' : ' + ') + b + '. Hazlo paso a paso, empezando por las unidades: '
     + ua + (sub ? ' − ' : ' + ') + ub + ' = ' + (sub ? ua - ub : ua + ub) + (!sub && ua + ub >= 10 ? ': escribes ' + (ua + ub) % 10 + ' y te llevas 1.' : '.');
 }
@@ -105,6 +112,7 @@ function numWhy(b){
   if (hand) return hand;
   if (SIGNS.includes(a)) return a === '+' ? 'Aquí no se resta. Si juntamos cosas o llegan más, SUMAMOS (+).' : 'Aquí no se suma. Si quitamos, regalamos o se van, RESTAMOS (−).';
   if (SIGNS.includes(v)) return 'En este hueco va un número, no un signo.';
+  if (String(q.id || '').startsWith('calc-')) return v + ' no es. ' + tip(q);   // cálculo mental: el truco para hacerlo de cabeza
   const L = String(b.line).replace(/\[([+−])\]/g, '$1');
   let m = L.match(/(\d+)\s*([+−])\s*(\d+)\s*=\s*\[(\d+)\]/);
   if (m && m[4] === a) return opWhy(+m[1], +m[3], m[2] === '−', +v);
@@ -127,8 +135,12 @@ function colWhy(op){
   const ta = op.a >= P10, tb = op.b >= P10;
   const carry = !op.sub && p > 0 && (op.a % P10) + (op.b % P10) >= P10 ? 1 : 0;
   if (op.sub){
-    if (!tb) return 'En las ' + col + ' solo está el ' + da + ' de arriba: bájalo tal cual.';
-    return 'Mira la columna de las ' + col + ': ' + da + ' − ' + db + ' = ' + (da - db) + '.';
+    const ent = prestado(op.a, op.b, p), arriba = da - ent;          // si las de la derecha pidieron prestado, aquí hay una menos
+    const sale = arriba < db;                                        // ¿hay que cambiar 1 de la columna de la izquierda?
+    const ojo = ent ? 'Recuerda que cambiaste 1 de las ' + col + ': ahora arriba hay ' + arriba + '. ' : '';
+    if (sale) return ojo + 'A ' + arriba + ' no le puedes quitar ' + db + '. Cambia 1 de las ' + PL[p + 1] + ' por 10 ' + col + ': ' + (arriba + 10) + ' − ' + db + ' = ' + (arriba + 10 - db) + '.';
+    if (!tb) return ojo + 'En las ' + col + ' solo está el ' + arriba + ' de arriba: bájalo tal cual.';
+    return ojo + 'Mira la columna de las ' + col + ': ' + arriba + ' − ' + db + ' = ' + (arriba - db) + '.';
   }
   const terms = []; if (ta) terms.push(da); if (tb) terms.push(db);
   if (!terms.length) return 'En las ' + col + ' solo tienes el 1 que te llevas: escribe 1.';
@@ -221,6 +233,7 @@ const R2 = {
       if (x === want){
         box.textContent = x; box.classList.remove('cur'); box.classList.add('ok'); cur.pos++;
         if (!cur.sub && cur.pos < 3){ const p = 10 ** cur.pos; if ((cur.a % p) + (cur.b % p) >= p) cur.cy[2 - cur.pos].textContent = '1'; }   // me llevo una
+        if (cur.sub && cur.pos < 3 && prestado(cur.a, cur.b, cur.pos)) cur.cy[2 - cur.pos].textContent = String(dig(cur.a, cur.pos) - prestado(cur.a, cur.b, cur.pos));   // la decena que se cambió: queda una menos
         if (cur.pos < cur.ans.length) { cur.rb[2 - cur.pos].classList.add('cur'); return; }
         cur.done = true; cur.c.classList.remove('act'); cur.c.classList.add('done');
         const n = ops.find(o => !o.done);
@@ -592,7 +605,8 @@ function bestOf(uid){
   return s.length ? Math.max(...s) : undefined;
 }
 function persist(extra = {}){
-  if (!S.gameId || S.unit.train) return;
+  if (!S.gameId || (S.unit.train && !extra.done)) return;   // lo inventado (cálculo mental, entrenamiento) solo se guarda al terminar
+  if (S.unit.train) extra.gen = S.qs.map(({_u, ...q}) => q);  // se guardan las cuentas para poder ver las respuestas
   const games = loadGames();
   const now = new Date().toISOString();
   let g = games.find(x => x.id === S.gameId);
@@ -634,7 +648,64 @@ const REPASO = { id:'todo', num:'★', title:'Repaso de todo', emoji:'🎲', col
 const TRAIN = typeof TRAIN_GEN !== 'undefined' && TRAIN_GEN.length
   ? { id:'entreno', num:'🧮', title:'Entrenamiento', emoji:'🧮', color:'#0096c7', train:true, questions:[] } : null;
 const trainQs = () => sample(TRAIN_GEN, Math.min(REPASO_N, TRAIN_GEN.length)).map((g, i) => ({ ...g(), id:'train-' + i }));
-const findUnit = id => [...UNITS, REPASO, TRAIN, ...EXAMS, ...FICHAS].find(u => u && u.id === id);
+/* ---------- CÁLCULO MENTAL (2º de Primaria), POR NIVELES ----------
+   10 cuentas nuevas cada vez, de cabeza: 8 del nivel del alumno y 2 de niveles anteriores.
+   Con 8 o más bien a la primera sube de nivel; con menos de 5, baja (como en 6º).
+   El nivel es de cada alumno y es el mismo en todos los temas de Matemáticas («app_mental_niveles»).
+   Sale en todos los temas de Matemáticas; CONFIG.mental = false lo quita y true lo pone en otra asignatura. */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const sinLlevar = (a, b) => a % 10 + b % 10 < 10 && Math.floor(a / 10) % 10 + Math.floor(b / 10) % 10 < 10;
+const sinPrestar = (a, b) => a % 10 >= b % 10 && Math.floor(a / 10) % 10 >= Math.floor(b / 10) % 10;
+const S_ = (a, b, info) => ({ line:`${a} + ${b} = [${a + b}]`, info });
+const R_ = (a, b, info) => ({ line:`${a} − ${b} = [${a - b}]`, info });
+function genSuma(minA, maxA, minB, maxB, ok){ for (let k = 0; k < 200; k++){ const a = ri(minA, maxA), b = ri(minB, maxB); if (ok(a, b)) return [a, b]; } return [minA, minB]; }
+const MENTAL_NIVELES = [
+  { nombre:'Sumas y restas hasta el 10', gen:[
+    () => { const a = ri(1, 9), b = ri(1, 10 - a); return S_(a, b, `Cuenta hacia delante desde ${Math.max(a, b)}.`); },
+    () => { const a = ri(2, 10), b = ri(1, a); return R_(a, b, `Cuenta hacia atrás desde ${a}.`); } ]},
+  { nombre:'Hasta el 20 y amigos del 10', gen:[
+    () => { const a = ri(11, 18), b = ri(1, 9 - a % 10); return S_(a, b, `Suma solo las unidades: ${a % 10} + ${b} = ${a % 10 + b}. La decena no cambia.`); },
+    () => { const a = ri(12, 19), b = ri(1, a % 10); return R_(a, b, `Resta solo las unidades: ${a % 10} − ${b} = ${a % 10 - b}. La decena no cambia.`); },
+    () => { const a = ri(1, 9); return { line:`${a} + [${10 - a}] = 10`, info:`${a} y ${10 - a} son amigos del 10.` }; } ]},
+  { nombre:'Decenas completas', gen:[
+    () => { const a = ri(1, 8), b = ri(1, 9 - a); return S_(a * 10, b * 10, `${a} decenas + ${b} decenas = ${a + b} decenas.`); },
+    () => { const a = ri(2, 9), b = ri(1, a - 1); return R_(a * 10, b * 10, `${a} decenas − ${b} decenas = ${a - b} decenas.`); },
+    () => { const n = ri(11, 89); return S_(n, 10, 'Sumar 10 es añadir una decena: la cifra de las decenas sube 1.'); },
+    () => { const n = ri(21, 99); return R_(n, 10, 'Restar 10 es quitar una decena: la cifra de las decenas baja 1.'); } ]},
+  { nombre:'Sumar y restar decenas o unidades', gen:[
+    () => { const [a, b] = genSuma(11, 69, 1, 3, sinLlevar); return S_(a, b * 10, 'Sumamos solo las decenas: las unidades no cambian.'); },
+    () => { const a = ri(31, 99), b = ri(1, Math.floor(a / 10) - 1); return R_(a, b * 10, 'Restamos solo las decenas: las unidades no cambian.'); },
+    () => { const [a, b] = genSuma(21, 88, 1, 8, sinLlevar); return S_(a, b, 'Sumamos solo las unidades: las decenas no cambian.'); },
+    () => { let a, b; do { a = ri(21, 99); b = ri(1, 9); } while (!sinPrestar(a, b)); return R_(a, b, 'Restamos solo las unidades: las decenas no cambian.'); } ]},
+  { nombre:'Dos cifras sin llevadas y centenas', gen:[
+    () => { const [a, b] = genSuma(11, 77, 11, 77, (x, y) => sinLlevar(x, y)); return S_(a, b, 'Primero las decenas y luego las unidades.'); },
+    () => { let a, b; do { a = ri(25, 99); b = ri(11, a - 10); } while (!sinPrestar(a, b)); return R_(a, b, 'Primero quita las decenas y luego las unidades.'); },
+    () => { const a = ri(1, 7), b = ri(1, 9 - a); return S_(a * 100, b * 100, `${a} centenas + ${b} centenas = ${a + b} centenas.`); },
+    () => { const a = ri(2, 9), b = ri(1, a - 1); return R_(a * 100, b * 100, `${a} centenas − ${b} centenas = ${a - b} centenas.`); },
+    () => { const n = ri(12, 299); return S_(n, 100, 'Sumar 100 es añadir una centena: solo cambia la cifra de las centenas.'); } ]},
+  { nombre:'Llevadas con una cifra', gen:[
+    () => { const [a, b] = genSuma(11, 88, 2, 9, (x, y) => x % 10 + y >= 10 && x + y < 100); return S_(a, b, `Completa la decena: ${a} + ${10 - a % 10} = ${a + 10 - a % 10}, y luego suma lo que falta.`); },
+    () => { let a, b; do { a = ri(21, 95); b = ri(2, 9); } while (a % 10 >= b); return R_(a, b, `Baja hasta la decena: ${a} − ${a % 10} = ${a - a % 10}, y luego quita lo que falta.`); },
+    () => { const n = ri(11, 80); return S_(n, 9, `Truco: suma 10 y quita 1. ${n} + 10 = ${n + 10}, y uno menos, ${n + 9}.`); } ]},
+  { nombre:'Llevadas con dos cifras', gen:[
+    () => { const [a, b] = genSuma(12, 39, 11, 29, (x, y) => x % 10 + y % 10 >= 10 && x + y < 70); return S_(a, b, `Primero las decenas: ${a} + ${b - b % 10} = ${a + b - b % 10}. Luego suma ${b % 10}.`); },
+    () => { let a, b; do { a = ri(31, 59); b = ri(12, Math.min(29, a - 10)); } while (a % 10 >= b % 10); return R_(a, b, `Primero quita las decenas: ${a} − ${b - b % 10} = ${a - b + b % 10}. Luego quita ${b % 10}.`); } ]},
+];
+const MKEY = 'app_mental_niveles';
+const nivelMental = () => Math.min(MENTAL_NIVELES.length, Math.max(1, (store(MKEY) || {})[S.name] || 1));
+const guardaNivel = n => { const all = store(MKEY) || {}; all[S.name] = n; store(MKEY, all); };
+const siguienteNivel = (n, aciertos) => aciertos >= 8 ? Math.min(MENTAL_NIVELES.length, n + 1) : aciertos < 5 ? Math.max(1, n - 1) : n;
+const MENTAL = (CFG.mental ?? TEMA.asig === 'mat') ? { id:'calculo', num:'🧠', title:'Cálculo mental', emoji:'🧠', color:'#ff5d8f', train:true, mental:true, questions:[] } : null;
+function genMental(){
+  const stamp = Date.now().toString(36), nv = nivelMental();
+  const plan = Array(nv > 1 ? 8 : REPASO_N).fill(nv).concat(nv > 1 ? [ri(1, nv - 1), ri(1, nv - 1)] : []);
+  return shuffle(plan).map((lv, k) => {
+    const g = pick(MENTAL_NIVELES[lv - 1].gen)();
+    return { t:'num', q:'Calcula de cabeza.', lines:[g.line], info:g.info, hint:'¡Sin papel! Piensa, escribe el resultado y pulsa ✔', lv, id:`calc-${stamp}-${k}`, _u:MENTAL };
+  });
+}
+const findUnit = id => [...UNITS, REPASO, TRAIN, MENTAL, ...EXAMS, ...FICHAS].find(u => u && u.id === id);
 /* ---------- FICHAS ---------- */
 const FICHAS = (typeof FICHAS_DATA !== 'undefined' ? FICHAS_DATA : []).map((qs, fi) => {
   const f = { id:'ficha' + (fi + 1), num:fi + 1, title:'Ficha ' + (fi + 1), emoji:'🗒️', color:'#2a9d8f', ficha:true, questions:[] };
@@ -695,6 +766,7 @@ function showUnits(){
   const g = $('#unitsGrid'); g.innerHTML = '';
   UNITS.forEach(u => g.appendChild(card(u, 'Apartado ' + u.num)));
   g.appendChild(card(REPASO, '¡Todo el tema!'));
+  if (MENTAL){ const nv = nivelMental(); g.appendChild(card(MENTAL, `Nivel ${nv} de ${MENTAL_NIVELES.length} · ${MENTAL_NIVELES[nv - 1].nombre}`)); }
   if (TRAIN) g.appendChild(card(TRAIN, 'Números nuevos cada vez'));
   if (EXAMS.length){
     const done = EXAMS.filter(e => bestOf(e.id) != null).length;
@@ -737,7 +809,7 @@ function showExams(){
 function startUnit(u){
   // Si había una partida a medias de este tema, la nueva la sustituye
   saveGames(loadGames().filter(g => g.done || g.name !== S.name || g.unitId !== u.id));
-  S.unit = u; S.qs = u.train ? trainQs() : u.ficha ? u.questions.slice() : u.exam ? shuffle(u.questions) : sample(u.questions, roundLen(u)); S.i = 0; S.stars = 0; S.pts = 0; S.res = []; S.err = [];
+  S.unit = u; S.qs = u.mental ? genMental() : u.train ? trainQs() : u.ficha ? u.questions.slice() : u.exam ? shuffle(u.questions) : sample(u.questions, roundLen(u)); S.i = 0; S.stars = 0; S.pts = 0; S.res = []; S.err = [];
   S.gameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   $('#starCount').textContent = '⭐ 0';
   show('#s-game');
@@ -831,7 +903,7 @@ const R = { ...R2,
       b.addEventListener('click', () => {
         if (S.locked || b.disabled) return;
         if (op.ok){ b.classList.add('good'); g.querySelectorAll('.opt').forEach(x => x.disabled = true); ctx.win(); }
-        else { b.classList.add('bad'); b.disabled = true; ctx.miss(b, whyOf(q, op.txt || op.e) || withTip(qm(op.txt || op.e) + ' no es la respuesta correcta.', q)); }
+        else { b.classList.add('bad'); b.disabled = true; ctx.miss(b, whyOf(q, op.txt || op.e) || op.why || withTip(qm(op.txt || op.e) + ' no es la respuesta correcta.', q)); }
       });
       g.appendChild(b);
     });
@@ -846,7 +918,7 @@ const R = { ...R2,
       b.addEventListener('click', () => {
         if (S.locked || b.disabled) return;
         if (v === q.a){ b.classList.add('good'); g.querySelectorAll('.opt').forEach(x => x.disabled = true); ctx.win(); }
-        else { b.classList.add('bad'); b.disabled = true; ctx.miss(b, whyOf(q, t) || withTip('Has tocado «' + t + '», pero esta frase es ' + (q.a ? 'VERDADERA.' : 'FALSA.'), q)); }
+        else { b.classList.add('bad'); b.disabled = true; ctx.miss(b, whyOf(q, t) || q.why || withTip('Has tocado «' + t + '», pero esta frase es ' + (q.a ? 'VERDADERA.' : 'FALSA.'), q)); }
       });
       g.appendChild(b);
     });
@@ -865,7 +937,7 @@ const R = { ...R2,
         if (S.locked || b.disabled) return;
         b.disabled = true;
         if (op.ok){ b.classList.add('good'); left--; hint(); if (!left){ g.querySelectorAll('.opt').forEach(x => x.disabled = true); ctx.win(); } }
-        else { b.classList.add('bad'); ctx.miss(b, whyOf(q, op.txt || op.e) || withTip(qm(op.txt || op.e) + ' no es una de las respuestas correctas.', q)); }
+        else { b.classList.add('bad'); ctx.miss(b, whyOf(q, op.txt || op.e) || op.why || withTip(qm(op.txt || op.e) + ' no es una de las respuestas correctas.', q)); }
       });
       g.appendChild(b);
     });
@@ -898,7 +970,7 @@ const R = { ...R2,
       } else {
         flash(b, 'bad');
         const itx = c.lastElementChild.textContent;
-        ctx.miss(c, whyOf(q, itx) || withTip(qm(itx) + ' no va en «' + q.bins[+b.dataset.bin].name + '».', q));
+        ctx.miss(c, whyOf(q, itx) || c._why || withTip(qm(itx) + ' no va en «' + q.bins[+b.dataset.bin].name + '».', q));
       }
     };
 
@@ -910,7 +982,7 @@ const R = { ...R2,
     });
     items.forEach(it => {
       const c = el('div', 'chip', `<span class="ce">${it.e}</span><span>${it.txt}</span>`);
-      c.dataset.bin = it.bin;
+      c.dataset.bin = it.bin; c._why = it.why;
       enableDrag(c, {
         onTap: () => select(c),
         onDrop: (x, y) => { const t = document.elementFromPoint(x, y); const b = t && t.closest('.bin'); if (b) tryDrop(c, b); }
@@ -1129,13 +1201,20 @@ function showDiploma(){
   const n = S.stars, tot = S.qs.length, fic = !!S.unit.ficha;
   const ratio = fic ? S.pts / tot : n / tot;
   persist(fic ? { i:tot, done:true, nota:Math.round(ratio * 100) / 10 } : { i:tot, done:true });
-  S.lastGame = S.gameId; S.gameId = null; $('#btnMine').hidden = !!S.unit.train;
+  S.lastGame = S.gameId; S.gameId = null; $('#btnMine').hidden = false;
   let medal, msg;
   if (ratio >= 0.9){ medal = '🏆'; msg = CFG.lema || ASIG.lema || '¡Eres una superestrella!'; }
   else if (ratio >= 0.6){ medal = '🥇'; msg = '¡Lo has hecho muy bien!'; }
   else { medal = '🌱'; msg = '¡Buen trabajo! Si practicas, ¡serás un crack!'; }
   $('#dipMedal').textContent = medal;
   $('#dipName').textContent = S.name;
+  if (S.unit.mental){   // cálculo mental: se sube o se baja de nivel según los aciertos a la primera
+    const antes = nivelMental(), ahora = siguienteNivel(antes, n);
+    guardaNivel(ahora);
+    msg = ahora > antes ? `¡Subes al nivel ${ahora}: ${MENTAL_NIVELES[ahora - 1].nombre}! 🚀`
+      : ahora < antes ? `Vuelves al nivel ${ahora} para practicar un poco más. ¡Tú puedes! 💪`
+      : `Sigues en el nivel ${ahora}. Con 8 bien a la primera, ¡subes! 🎯`;
+  }
   $('#dipMsg').textContent = msg;
   const tag = $('#dipUnit'); tag.textContent = `${S.unit.emoji} ${S.unit.title}`; tag.style.setProperty('--uc', S.unit.color);
   $('#dipStars').textContent = '⭐'.repeat(n) + '☆'.repeat(tot - n);
@@ -1336,7 +1415,7 @@ function showDetail(g, from){
   const res = g.res || [], list = $('#detList'); list.innerHTML = '';
   let ok = 0, ko = 0, pend = 0, old = 0;
   g.qs.forEach((id, k) => {
-    const q = QBYID[id], r = res[k];
+    const q = QBYID[id] || (g.gen && g.gen[k]), r = res[k];   // g.gen: preguntas inventadas (cálculo mental)
     const row = el('div', 'drow'), dq = el('div', 'dq'), dr = el('div', 'dr');
     row.appendChild(el('div', 'dn', String(k + 1)));
     dq.textContent = q ? q.q : '(pregunta que ya no existe)';
