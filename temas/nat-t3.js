@@ -198,39 +198,48 @@ const UNITS = [
 }
 ];
 
-/* ---------- FICHAS (como las de clase) ---------- */
+/* ---------- FICHAS (como las fichas 1 y 3 de la Unidad 3 del cole: «ejemplos t3») ---------- */
 const FICHAS_DATA = [
-[ // FICHA 1
-  {sec:'seres', t:'classify', q:'Escribe dos ejemplos de cada tipo.', bins:[{e:'🐾', name:'Animales'}, {e:'🌳', name:'Plantas'}, {e:'🔬', name:'Otros seres vivos'}, {e:'🚗', name:'Seres inertes'}],
-    items:[{e:'🐶', txt:'perro', bin:0}, {e:'🕷️', txt:'araña', bin:0}, {e:'🌵', txt:'cactus', bin:1}, {e:'🌹', txt:'rosa', bin:1}, {e:'🍄', txt:'seta', bin:2}, {e:'🦠', txt:'microbio', bin:2},
-      {e:'💧', txt:'agua', bin:3}, {e:'🚗', txt:'coche', bin:3}], info:'¡Muy bien!'},
-  {sec:'clasificar', t:'classify', q:'Clasifica: ¿cómo nacen?', bins:[{e:'🤰', name:'Vivíparos'}, {e:'🥚', name:'Ovíparos'}],
-    items:[{e:'🐶', txt:'perro', bin:0}, {e:'🐄', txt:'vaca', bin:0}, {e:'🐓', txt:'gallina', bin:1}, {e:'🐍', txt:'serpiente', bin:1}], info:'¡Bien!'},
-  {sec:'mamaves', t:'choice', q:'¿Qué animal es un mamífero?', opts:[o('🐋', 'ballena', 1), o('🦈', 'tiburón', 0, 'El tiburón es un pez.'), o('🦅', 'águila', 0, 'El águila es un ave.')], info:'La ballena mama leche.'},
-  {sec:'pecesinv', t:'multi', q:'Escribe el nombre de un invertebrado que pueda volar.', opts:[o('🦋', 'mariposa', 1), o('🐝', 'abeja', 1), o('🐦', 'gorrión', 0, 'El gorrión vuela, pero es un ave: es vertebrado.')],
-    info:'Mariposas, abejas, moscas…'},
-  {sec:'repanf', t:'multi', q:'Toca dos vertebrados sin patas.', opts:[o('🐍', 'serpiente', 1), o('🐟', 'pez', 1), o('🐊', 'cocodrilo', 0, 'El cocodrilo tiene cuatro patas.'),
-    o('🐌', 'caracol', 0, 'El caracol no tiene patas, pero es invertebrado.')], info:'Serpientes y peces.'}
+[ // FICHA 1 (como la ficha 1 del cole)
+  {sec:'seres', t:'classify', q:'Observa y colorea: los seres inertes, las plantas y los animales.', bins:[{e:'⛰️', name:'Seres inertes'}, {e:'🌳', name:'Plantas'}, {e:'🐾', name:'Animales'}],
+    items:[{e:'🚲', txt:'bicicleta', bin:0, why:'La bicicleta no se nutre ni se reproduce: es un ser inerte.'}, {e:'💧', txt:'agua', bin:0, why:'El agua es un ser inerte.'},
+      {e:'🌻', txt:'girasol', bin:1}, {e:'🌲', txt:'pino', bin:1}, {e:'🐞', txt:'mariquita', bin:2}, {e:'🐟', txt:'pez', bin:2}], info:'¡Muy bien!'},
+  {sec:'seres', t:'classify', q:'Relaciona: ¿es de las plantas o de los animales?', bins:[{e:'🌳', name:'Plantas'}, {e:'🐾', name:'Animales'}],
+    items:[{e:'', txt:'Tienen hojas', bin:0}, {e:'', txt:'Nacen de semillas', bin:0}, {e:'', txt:'Fabrican su alimento', bin:0, why:'Las plantas fabrican su propio alimento con agua, aire y luz.'},
+      {e:'', txt:'Tienen sentidos', bin:1}, {e:'', txt:'Comen otros seres vivos', bin:1}, {e:'', txt:'Pueden desplazarse', bin:1},
+      {e:'', txt:'Tienen músculos', bin:1}, {e:'', txt:'Nacen de huevos o de la tripa de la mamá', bin:1}], info:'¡Muy bien!'},
+  {sec:'clasificar', t:'fill', q:'Completa.', lines:['Los animales que solo comen plantas son [herbívoros].'], extra:['carnívoros', 'omnívoros'],
+    info:'Herbívoros: comen hierba y plantas.'},
+  {sec:'mamaves', t:'classify', q:'Observa y escribe el nombre de cada animal en su lugar.', bins:[{e:'🐄', name:'Mamífero'}, {e:'🐦', name:'Ave'}, {e:'🐊', name:'Reptil'}],
+    items:[{e:'🐋', txt:'ballena', bin:0, why:'La ballena vive en el mar, pero mama leche: es un mamífero.'}, {e:'🐰', txt:'conejo', bin:0},
+      {e:'', txt:'cigüeña', bin:1}, {e:'', txt:'garcilla', bin:1, why:'La garcilla tiene plumas, pico y pone huevos: es un ave.'},
+      {e:'🐍', txt:'serpiente', bin:2}, {e:'🐢', txt:'tortuga', bin:2, why:'La tortuga tiene escamas y pone huevos: es un reptil.'}], info:'¡Muy bien!'},
+  {sec:'pecesinv', t:'fill', q:'Observa y completa.', lines:['Los peces tienen [aletas] para nadar.', 'Los conejos tienen cuatro [patas].', 'Las aves tienen dos [alas].'],
+    extra:['plumas', 'escamas'], info:'¡Muy bien!'}
 ],
-[ // FICHA 2
+[ // FICHA 2 (como la ficha 3 del cole)
+  {sec:'seres', t:'classify', q:'Observa las imágenes y relaciona.', bins:[{e:'⛰️', name:'Seres inertes'}, {e:'🌳', name:'Plantas'}, {e:'🐾', name:'Animales'}],
+    items:[{e:'⚽', txt:'pelota', bin:0}, {e:'🚗', txt:'coche', bin:0}, {e:'🌵', txt:'cactus', bin:1}, {e:'🌹', txt:'rosa', bin:1}, {e:'🐱', txt:'gato', bin:2}, {e:'🦋', txt:'mariposa', bin:2}],
+    info:'¡Bien!'},
+  {sec:'seres', t:'match', q:'Escribe una característica de cada grupo.', pairs:[['Seres inertes','No se nutren ni se reproducen'], ['Plantas','Nacen de semillas'], ['Animales','Tienen sentidos y músculos']],
+    info:'¡Muy bien!'},
+  {sec:'mamaves', t:'mark', q:'Rodea así: lo de todos los seres vivos, lo de las aves y lo de los mamíferos.', pens:[{name:'Todos los seres vivos', c:'#38b000'}, {name:'Aves', c:'#3a86ff'}, {name:'Mamíferos', c:'#e5383b'}],
+    items:[{e:'', txt:'Se nutren', pen:0}, {e:'', txt:'Se reproducen', pen:0}, {e:'', txt:'Con plumas', pen:1}, {e:'', txt:'Ovíparos', pen:1},
+      {e:'', txt:'Con pelo', pen:2}, {e:'', txt:'Vivíparos', pen:2}], info:'¡Muy bien!'},
+  {sec:'pecesinv', t:'fill', q:'Escribe los nombres de las partes de estos animales.', lines:['🐟 El pez nada con sus [aletas] y tiene la piel cubierta de [escamas].', '🐦 El ave tiene el cuerpo cubierto de [plumas] y come con el [pico].'],
+    extra:['pelo', 'patas'], info:'¡Muy bien!'}
+],
+[ // FICHA 3 (lo que no sale en las fichas 1 y 3: reptiles, anfibios, invertebrados y respeto)
   {sec:'repanf', t:'order', q:'Mira los dibujos y cuenta la historia de la vida de la rana.', steps:[{e:'🥚',txt:'Huevos'}, {e:'〰️',txt:'Renacuajo'}, {e:'🦵',txt:'Renacuajo con patas'}, {e:'🐸',txt:'Rana'}],
     info:'¡Muy bien!'},
-  {sec:'mamaves', t:'fill', q:'Completa.', lines:['Las aves tienen el cuerpo cubierto de [plumas], dos alas, dos patas y un [pico].'], extra:['pelo', 'escamas'], info:'¡Bien!'},
-  {sec:'clasificar', t:'classify', q:'¿Qué comen?', bins:[{e:'🥩', name:'Carnívoros'}, {e:'🌿', name:'Herbívoros'}, {e:'🍽️', name:'Omnívoros'}],
-    items:[{e:'🦈', txt:'tiburón', bin:0}, {e:'🐴', txt:'caballo', bin:1}, {e:'🐖', txt:'cerdo', bin:2}], info:'¡Bien!'},
-  {sec:'pecesinv', t:'match', q:'Une cada invertebrado con cómo es.', pairs:[[{e:'🐞', txt:'Insecto'}, 'Coraza con piezas y patas'], [{e:'⭐', txt:'Estrella de mar'}, 'Coraza espinosa'],
-    [{e:'', txt:'Medusa'}, 'Tentáculos venenosos']], info:'¡Muy bien!'},
-  {sec:'respeto', t:'choice', q:'¿Qué usarías para observar un pájaro que está lejos?', opts:[T('Los prismáticos', 1), T('La lupa', 0, 'La lupa es para cosas pequeñas que están cerca.')], info:'Así no lo asustamos.'}
-],
-[ // FICHA 3
-  {sec:'seres', t:'tfgroup', q:'¿Verdadero o falso?', items:[{txt:'Los seres vivos se nutren, reaccionan y se reproducen.', a:true}, {txt:'La seta es una planta.', a:false, why:'La seta es un hongo.'},
-    {txt:'El agua es un ser vivo.', a:false, why:'El agua es un ser inerte.'}], info:'¡Bien!'},
-  {sec:'clasificar', t:'choice', q:'¿Qué animal es invertebrado?', opts:[o('🐙', 'pulpo', 1), o('🐸', 'rana', 0, 'La rana tiene esqueleto: es vertebrada.'), o('🐦', 'pájaro', 0, 'Los pájaros son vertebrados.')],
-    info:'El pulpo no tiene huesos.'},
   {sec:'repanf', t:'classify', q:'¿Reptil o anfibio?', bins:[{e:'🐊', name:'Reptil'}, {e:'🐸', name:'Anfibio'}],
-    items:[{e:'🦎', txt:'lagartija', bin:0}, {e:'🐢', txt:'tortuga', bin:0}, {e:'🐸', txt:'rana', bin:1}, {e:'', txt:'tritón', bin:1}], info:'¡Bien!'},
-  {sec:'pecesinv', t:'tf', q:'Los peces respiran en el agua.', a:true, why:'Es verdad: viven y respiran en el agua.', info:'¡Bien!'},
+    items:[{e:'🦎', txt:'lagartija', bin:0}, {e:'🐢', txt:'tortuga', bin:0}, {e:'🐸', txt:'rana', bin:1}, {e:'', txt:'tritón', bin:1, why:'El tritón tiene la piel fina y desnuda y vive junto al agua: es un anfibio.'}],
+    info:'Escamas: reptil. Piel desnuda: anfibio.'},
+  {sec:'clasificar', t:'classify', q:'¿Vertebrado o invertebrado?', bins:[{e:'🦴', name:'Vertebrados'}, {e:'🐌', name:'Invertebrados'}],
+    items:[{e:'🐶', txt:'perro', bin:0}, {e:'🐟', txt:'pez', bin:0}, {e:'🐙', txt:'pulpo', bin:1}, {e:'🕷️', txt:'araña', bin:1}], info:'¡Bien!'},
+  {sec:'pecesinv', t:'multi', q:'Toca los invertebrados que pueden volar.', opts:[o('🦋', 'mariposa', 1), o('🐝', 'abeja', 1), o('🐦', 'gorrión', 0, 'El gorrión vuela, pero es un ave: es vertebrado.'),
+    o('🐌', 'caracol', 0, 'El caracol no vuela.')], info:'Mariposas, abejas, moscas…'},
   {sec:'respeto', t:'multi', q:'¿Por qué debemos respetar a los animales? Toca las correctas.', opts:[T('Todos son importantes', 1), T('Forman parte de la naturaleza, como nosotros', 1),
-    T('Solo los bonitos importan', 0, 'Todos importan, aunque no nos parezcan bonitos.')], info:'¡Hay que cuidarlos!'}
+    T('Solo importan los bonitos', 0, 'Todos importan, aunque no nos parezcan bonitos.')], info:'¡Hay que cuidarlos!'}
 ]
 ];
