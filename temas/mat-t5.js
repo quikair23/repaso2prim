@@ -197,46 +197,51 @@ const UNITS = [
 }
 ];
 
-/* ---------- FICHAS (provisionales: basadas en «¿Qué he aprendido?» del libro) ---------- */
+/* ---------- FICHAS (como las fichas de la Unidad 5 del cole: «ejemplos t5») ---------- */
 const FICHAS_DATA = [
-[ // FICHA 1
-  {sec:'numeros', t:'match', q:'Escribe los números correspondientes.', pairs:[['391','trescientos noventa y uno'], ['308','trescientos ocho'], ['317','trescientos diecisiete'], ['342','trescientos cuarenta y dos']],
-    info:'¡Muy bien!'},
-  {sec:'numeros', t:'num', q:'Descompón los números.', lines:['342 = [300] + [40] + [2]', '308 = [300] + [0] + [8]'], info:'Centenas, decenas y unidades.'},
-  {sec:'numeros', t:'num', q:'Cuenta de 10 en 10 y completa.', lines:['320, 330, [340], [350], 360, [370]'], info:'De 10 en 10.'},
-  {sec:'restas', t:'op', q:'Resuelve las restas.', ops:[[71, 63, '−'], [63, 45, '−'], [71, 45, '−']], info:'8, 18 y 26.'},
-  {sec:'diferencia', t:'num', e:'🐠', q:'En un acuario hay 85 peces y en otro, 47. ¿Cuántos peces hay de diferencia?', lines:['85 [−] 47 = [38]'], hint:SIGNO, info:'La diferencia se calcula restando.'},
-  {sec:'lineas', t:'choice', q:'¿Qué línea es una curva abierta?', opts:[o(LIN('curva', 110), '', 1), o(LIN('curvaC', 110), '', 0, 'Esa curva es cerrada: empieza y acaba en el mismo punto.'),
-    o(LIN('poli', 110), '', 0, 'Esa línea tiene esquinas: es poligonal, no curva.')], info:'Curva y con los extremos sin juntar.'},
-  {sec:'simetria', t:'multi', q:'Rodea las figuras simétricas respecto a la línea roja.', opts:[o(SIM('corazon', 'v', 100), '', 1), o(SIM('estrella', 'v', 100), '', 1),
-    o(SIM('bandera', 'v', 100), '', 0, 'El palo está a un lado y la tela al otro: no es simétrica.'), o(SIM('triRect', 'v', 100), '', 0, 'Sus dos lados no son iguales: no coinciden al doblar.')],
-    info:'¡Muy bien!'}
+[ // FICHA 1 (como las fichas 1 y 4 del cole: números hasta el 399)
+  {sec:'numeros', t:'match', q:'Une cada número con su nombre.', pairs:[['352','trescientos cincuenta y dos'], ['325','trescientos veinticinco'], ['360','trescientos sesenta'], ['306','trescientos seis']],
+    info:'¡Fíjate en el orden de las cifras!'},
+  {sec:'numeros', t:'multi', q:'Toca tres números mayores que 367.', opts:[N(390, 1), N(385, 1), N(399, 1),
+    N(360, 0, '360 es menor que 367: tiene 6 decenas, igual, pero 0 unidades.'), N(321, 0, '321 tiene solo 2 decenas: es menor que 367.'), N(319, 0, '319 es menor que 367.')],
+    info:'Mira las decenas: si son más de 6, es mayor.'},
+  {sec:'numeros', t:'multi', q:'Toca los números comprendidos entre 318 y 322.', opts:[N(319, 1), N(320, 1), N(321, 1),
+    N(322, 0, '322 es el final: «entre 318 y 322» son los que están en medio.'), N(318, 0, '318 es el principio: «entre» son los de en medio.'), N(360, 0, '360 está mucho más lejos.')],
+    info:'Entre 318 y 322 están 319, 320 y 321.'},
+  {sec:'numeros', t:'num', q:'Completa con los números que faltan.', lines:['351, 352, 353, [354], 355, [356], 357, [358], 359, 360'], info:'De uno en uno.'},
+  {sec:'numeros', t:'num', q:'Cuenta de 10 en 10 y completa la recta numérica.', lines:['300, 310, 320, [330], 340, [350], 360, [370], 380, 390'], info:'De 10 en 10.'},
+  {sec:'numeros', t:'cmp', q:'Compara estos números y escribe > o <.', items:[[328, 315], [398, 389], [345, 305], [173, 317], [105, 150], [123, 321]],
+    info:'Primero las centenas, luego las decenas y luego las unidades.'}
 ],
-[ // FICHA 2
-  {sec:'numeros', t:'cmp', q:'Compara y escribe > o <.', items:[[311, 303], [360, 370], [299, 320], [345, 354]], info:'Centenas, decenas y unidades.'},
-  {sec:'numeros', t:'num', q:'Escribe el número.', lines:['3 C, 8 U → [308]', '3 C, 9 D, 1 U → [391]', '300 + 40 + 2 → [342]'], info:'Si faltan las decenas, se escribe un 0.'},
-  {sec:'restas', t:'op', q:'Resuelve las restas.', ops:[[54, 28, '−'], [90, 36, '−'], [67, 49, '−']], info:'26, 54 y 18.'},
-  {sec:'restas', t:'num', q:'Otra forma de restar: 82 − 47', lines:['Del 7 al 12 van [5].', 'Me llevo 1: 4 + 1 = [5].', 'Del 5 al 8 van [3]. Resultado: [35].'], info:'82 − 47 = 35.'},
-  {sec:'diferencia', t:'num', e:'🦀', q:'Lucas ha encontrado 63 conchas y Marta, 29. ¿Cuántas conchas menos ha encontrado Marta?', lines:['63 [−] 29 = [34]'], hint:SIGNO, info:'13 − 9 = 4 y 5 − 2 = 3.'},
-  {sec:'lineas', t:'choice', q:'¿Qué línea es una poligonal cerrada?', opts:[o(LIN('poliC', 110), '', 1), o(LIN('poli', 110), '', 0, 'Esa poligonal es abierta: sus extremos no se juntan.'),
-    o(LIN('curvaC', 110), '', 0, 'Esa línea es cerrada, pero es curva: no tiene esquinas.')], info:'Trozos rectos que se cierran.'},
-  {sec:'simetria', t:'choice', q:'¿En qué dibujo la línea roja es el eje de simetría?', opts:[o(SIM('casa', 'v', 100), '', 1),
-    o(SIM('casa', 'h', 100), '', 0, 'Doblando por esa línea, el tejado no coincide con la parte de abajo.'), o(SIM('casa', 'd', 100), '', 0, 'Doblando en diagonal, las mitades no coinciden.')],
-    info:'El eje de la casa va por el centro, de arriba abajo.'}
+[ // FICHA 2 (como las fichas 2 y 5 del cole: restas)
+  {sec:'restas', t:'op', q:'Resuelve.', ops:[[95, 29, '−'], [42, 38, '−'], [76, 17, '−']], info:'66, 4 y 59.'},
+  {sec:'restas', t:'op', q:'Resuelve.', ops:[[61, 25, '−'], [50, 33, '−'], [84, 36, '−']], info:'36, 17 y 48.'},
+  {sec:'restas', t:'num', q:'Escribe dos restas con estos números: 25, 100 y 75. ¡El minuendo debe ser el número mayor!', lines:['100 − 25 = [75]', '100 − 75 = [25]'],
+    info:'El número mayor va arriba (primero).'},
+  {sec:'numeros', t:'num', q:'Resta 10 y completa la serie.', lines:['324, 314, [304], [294], [284], [274]'], info:'Cada vez, una decena menos.'}
 ],
-[ // FICHA 3
-  {sec:'numeros', t:'num', q:'Completa la serie.', lines:['[300], [310], 320, 330, [340], [350], 360'], info:'De 10 en 10.'},
-  {sec:'numeros', t:'num', q:'Escribe el anterior y el posterior.', lines:['[369]  370  [371]', '[310]  311  [312]'], info:'Uno menos y uno más.'},
-  {sec:'restas', t:'op', q:'Resuelve y toca el resultado mayor.', pick:'max', ops:[[73, 38, '−'], [60, 27, '−'], [81, 49, '−']], info:'35, 33 y 32. El mayor es 35.'},
-  {sec:'diferencia', t:'num', e:'🐬', q:'Un delfín pesa 150 kilos y una foca, 120. ¿Cuántos kilos pesa la foca menos que el delfín?', lines:['150 [−] 120 = [30]'], hint:SIGNO, info:'La diferencia es 30 kilos.'},
-  {sec:'lineas', t:'classify', q:'¿Paralelas o secantes? Arrastra.', bins:[{e:'', name:'Paralelas'}, {e:'', name:'Secantes'}],
+[ // FICHA 3 (como las fichas 3 y 6 del cole: líneas y simetría)
+  {sec:'lineas', t:'choice', q:'¿Qué tipo de línea es? Rodea.', vis:LIN('curvaC', 200), opts:[T('Cerrada', 1), T('Abierta', 0, 'Empieza y termina en el mismo punto: es cerrada.')], info:'Es una curva cerrada.'},
+  {sec:'lineas', t:'choice', q:'¿Qué tipo de línea es? Rodea.', vis:LIN('poli', 200), opts:[T('Poligonal', 1), T('Mixta', 0, 'Una mixta tiene trozos rectos y curvos. Esta solo tiene trozos rectos.'),
+    T('Curva', 0, 'Tiene esquinas: no es curva.'), T('Recta', 0, 'Tiene varios trozos, no uno solo.')], info:'Varios trozos rectos: poligonal.'},
+  {sec:'lineas', t:'choice', q:'¿Qué tipo de línea es? Escribe.', vis:LIN('mixta', 200), opts:[T('Mixta', 1), T('Poligonal', 0, 'Tiene un trozo curvo: no es poligonal.'),
+    T('Recta', 0, 'Solo una parte es recta.')], info:'Recta + curva = mixta.'},
+  {sec:'simetria', t:'choice', q:'Completa para dibujar una casa simétrica. ¿Cuál es la casa completa?', vis:SIM('casa', 'v', 160, true), opts:[o(SIM('casa', '', 100), '', 1),
+    o(SIM('bandera', '', 100), '', 0, 'Eso no es la otra mitad de la casa.'), o(SIM('ele', '', 100), '', 0, 'La casa tiene tejado: esa figura no.')], info:'Las dos mitades iguales.'},
+  {sec:'lineas', t:'classify', q:'¿Paralelas o perpendiculares? Arrastra.', bins:[{e:'', name:'Paralelas'}, {e:'', name:'Perpendiculares'}],
     items:[{e:LIN('paralelas', 80), txt:'', bin:0, why:'Estas rectas nunca se cortan: son paralelas.'}, {e:'🚆', txt:'Las vías del tren', bin:0, why:'Las vías nunca se cortan: son paralelas.'},
-      {e:LIN('secantes', 80), txt:'', bin:1, why:'Estas rectas se cortan en un punto: son secantes.'}, {e:'❌', txt:'Las rayas de la X', bin:1, why:'Las rayas de la X se cortan: son secantes.'}],
-    info:'Paralelas: nunca se cortan. Secantes: se cortan.'},
-  {sec:'lineas', t:'choice', q:'¿Qué tipo de línea es?', vis:LIN('mixta', 200), opts:[T('Mixta', 1), T('Recta', 0, 'Solo una parte es recta: la otra es curva.'), T('Poligonal', 0, 'Tiene un trozo curvo: no es poligonal.')], info:'Recta + curva = mixta.'},
-  {sec:'simetria', t:'choice', q:'Aquí tienes la mitad de una figura simétrica. ¿Cuál es la figura completa?', vis:SIM('corazon', 'v', 150, true),
-    opts:[o(SIM('corazon', '', 100), '', 1), o(SIM('nube', '', 100), '', 0, 'La nube no es simétrica y no se parece a esta mitad.'), o(SIM('ele', '', 100), '', 0, 'La L tiene esquinas rectas: esta mitad es redondeada.')],
-    info:'¡Es un corazón!'}
+      {e:LIN('perpendiculares', 80), txt:'', bin:1, why:'Se cortan formando esquinas rectas, como una cruz: son perpendiculares.'},
+      {e:'➕', txt:'Las rayas del signo más', bin:1, why:'Las rayas del + se cortan formando esquinas rectas: son perpendiculares.'}],
+    info:'Paralelas: nunca se cortan. Perpendiculares: se cortan formando esquinas rectas, como una cruz.'}
+],
+[ // FICHA 4 (como la ficha 7 del cole: ampliación)
+  {sec:'numeros', t:'num', q:'Escribe cuál es el valor de la cifra 3 en estos números.', lines:['367 → [300] U', '134 → [30] U', '243 → [3] U', '394 → [300] U'],
+    info:'En las centenas vale 300; en las decenas, 30; en las unidades, 3.'},
+  {sec:'restas', t:'num', q:'Descubre el número que falta.', lines:['[9]5 − 29 = 66', '42 − 3[8] = 4', '61 − [2]5 = 36'], info:'Comprueba haciendo la resta.'},
+  {sec:'lineas', t:'classify', q:'Completa el esquema: tipos de líneas abiertas y cerradas.', bins:[{e:'〰️', name:'Abiertas'}, {e:'⭕', name:'Cerradas'}],
+    items:[{e:LIN('recta', 80), txt:'Recta', bin:0}, {e:LIN('curva', 80), txt:'Curva', bin:0}, {e:LIN('poli', 80), txt:'Poligonal', bin:0},
+      {e:LIN('curvaC', 80), txt:'Curva', bin:1}, {e:LIN('poliC', 80), txt:'Poligonal', bin:1}],
+    info:'¡Las rectas siempre son abiertas!'}
 ]
 ];
 

@@ -16,7 +16,7 @@ const N = (n, ok, why) => o(String(n), '', ok, why);   // opción que es un núm
 const T = (txt, ok, why) => o('', txt, ok, why);       // opción solo con texto
 
 /* ---------- Geometría ----------
-   LIN('recta' | 'curva' | 'curvaC' | 'poli' | 'poliC' | 'mixta' | 'mixtaC' | 'paralelas' | 'secantes', tamaño)
+   LIN('recta' | 'curva' | 'curvaC' | 'poli' | 'poliC' | 'mixta' | 'mixtaC' | 'paralelas' | 'secantes' | 'perpendiculares', tamaño)
    SIM('corazon' | 'casa' | 'triangulo' | 'mariposa' | 'estrella' | 'pez' | 'bandera' | 'triRect' | 'ele' | 'nube' | 'flecha',
        eje: 'v' | 'h' | 'd' | '' (sin eje), tamaño, mitad: true = solo la mitad izquierda) */
 const LIN = (k, w = 130) => {
@@ -30,6 +30,7 @@ const LIN = (k, w = 130) => {
     mixtaC:'<path d="M20 76 L 20 30 C 20 4, 110 4, 110 30 L 110 76 Z"/>',
     paralelas:'<line x1="10" y1="26" x2="120" y2="26"/><line x1="10" y1="64" x2="120" y2="64"/>',
     secantes:'<line x1="12" y1="12" x2="118" y2="78"/><line x1="12" y1="76" x2="118" y2="14"/>',
+    perpendiculares:'<line x1="14" y1="46" x2="116" y2="46"/><line x1="65" y1="6" x2="65" y2="86"/><polyline points="65,34 77,34 77,46" stroke-width="3"/>',
   };
   return `<svg width="${w}" height="${Math.round(w * 90 / 130)}" viewBox="0 0 130 90" role="img"><g fill="none" stroke="#3a86ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${P[k] || ''}</g></svg>`;
 };

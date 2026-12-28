@@ -243,40 +243,49 @@ const UNITS = [
 }
 ];
 
-/* ---------- FICHAS (provisionales: basadas en «¿Qué he aprendido?» del libro) ---------- */
+/* ---------- FICHAS (como las fichas 1, 2 y 3 de la Unidad 5 del cole: «ejemplos t5») ---------- */
 const FICHAS_DATA = [
 [ // FICHA 1
-  {sec:'adjetivo', t:'fill', q:'Elige y completa las oraciones con los adjetivos.', lines:['La ballena [azul] es enorme.', 'El delfín salta en las aguas [cálidas].', 'Los animales que viven en el mar son animales [marinos].'],
-    info:'¡Muy bien!'},
-  {sec:'familia', t:'classify', q:'Colorea igual las palabras de la misma familia.', bins:[{e:'🍞', name:'pan'}, {e:'🎣', name:'pescar'}, {e:'🍎', name:'fruta'}],
-    items:[{e:'', txt:'panadera', bin:0}, {e:'', txt:'panecillo', bin:0}, {e:'', txt:'panadería', bin:0}, {e:'', txt:'pescadería', bin:1}, {e:'', txt:'pescador', bin:1},
-      {e:'', txt:'frutero', bin:2}, {e:'', txt:'frutería', bin:2}, {e:'', txt:'frutera', bin:2}], info:'¡Muy bien!'},
-  {sec:'zc', t:'pickrow', q:'Completa con c o con z.', opts:OPT_ZC, items:[ZC('man_ana', 'z'), ZC('_epillo', 'c'), ZC('_ebra', 'c'), ZC('_apato', 'z')], info:'manzana, cepillo, cebra, zapato.'},
-  {sec:'lectura', t:'tfgroup', q:'Recuerda la historia de la bota y marca V o F.', items:[{txt:'Los cangrejos vivían en una roca.', a:true}, {txt:'La bota era del calamar.', a:false, why:'La bota era de una persona.'},
-    {txt:'Fueron a preguntar al mejillón más viejo.', a:true}], info:'¡Bien!'},
-  {sec:'radio', t:'multi', q:'¿Qué animales del mar están en peligro de extinción? Toca todos.', opts:[o('🐋', 'Ballena azul', 1), o('🐢', 'Tortuga verde', 1),
-    o('🦀', 'Cangrejo', 0, 'El programa no habla de los cangrejos.')], info:'¡Hay que protegerlos!'}
+  {sec:'describo', t:'choice', q:'Lee y adivina: «Zumba que te zumbarás, van y vienen sin descanso, de flor en flor trajinando y nuestra vida endulzando». ¿Qué animales son?',
+    opts:[o('🐝', 'Las abejas', 1), o('🦋', 'Las mariposas', 0, 'Las mariposas van de flor en flor, pero no zumban ni hacen miel para endulzar.'),
+      o('🐞', 'Las mariquitas', 0, 'Las mariquitas no zumban ni hacen miel.')], info:'Zumban y hacen miel: ¡las abejas!'},
+  {sec:'familia', t:'multi', q:'Toca las palabras de la familia de «pan».', opts:[T('panadería', 1), T('panecillo', 1), T('panadero', 1), T('panadera', 1),
+    T('pantalón', 0, '«Pantalón» empieza igual, pero no tiene que ver con el pan.')], info:'Todas tienen «pan» y hablan del pan.'},
+  {sec:'zc', t:'tap', q:'Lee y subraya de azul las palabras con za, zo, zu, y de naranja las palabras con ce, ci.', pens:[{name:'za, zo, zu (azul)', c:'#3a86ff', u:true}, {name:'ce, ci (naranja)', c:'#ff7b00', u:true}],
+    text:'En un bosque lleno de {zarzas|0} nació un {zorro|0} muy especial; era de color {celeste|1}. Por eso, todos le llamaban {Azul|0}.',
+    info:'zarzas, zorro y Azul con z; celeste con c.'},
+  {sec:'adjetivo', t:'match', q:'Relaciona.', pairs:[['Los gatos son','mimosos y juguetones'], ['La lechuza es','lista y rápida'], ['Las ardillas son','inquietas y traviesas']],
+    info:'El adjetivo va igual que el nombre: masculino o femenino, uno o varios.'},
+  {sec:'adjetivo', t:'choice', q:'Elige y completa: «Los elefantes son…»', opts:[T('grandes y pesados', 1),
+    T('grande y pesado', 0, '«Los elefantes» son varios: los adjetivos van en plural, «grandes y pesados».'),
+    T('grandes y pesadas', 0, '«Elefantes» es masculino: «pesados», no «pesadas».')], info:'Plural y masculino, como «los elefantes».'},
+  {sec:'adjetivo', t:'choice', q:'Elige y completa: «El zorro es…»', opts:[T('astuto y silencioso', 1),
+    T('astuta y silenciosa', 0, '«El zorro» es masculino: «astuto y silencioso».'), T('astutos y silenciosos', 0, 'Es un solo zorro: en singular.')], info:'Masculino y singular.'}
 ],
 [ // FICHA 2
-  {sec:'adjetivo', t:'tap', q:'Lee el texto y rodea los adjetivos.', text:'La foca es {gorda} y {simpática}. Tiene los bigotes {largos} y la piel {suave}.', info:'gorda, simpática, largos y suave.'},
-  {sec:'adjetivo', t:'classify', q:'Clasifica los adjetivos.', bins:[{e:'😊', name:'Positivas'}, {e:'😠', name:'Negativas'}],
-    items:[{e:'', txt:'amable', bin:0}, {e:'', txt:'valiente', bin:0}, {e:'', txt:'antipático', bin:1}, {e:'', txt:'desagradable', bin:1}], info:'¡Bien!'},
-  {sec:'familia', t:'pairrow', q:'Tacha la palabra que no es de la familia.', cross:true, items:[{w:['flor', 'florero', 'florista', 'foca'], a:[3]}, {w:['nube', 'nudo', 'nublado', 'nubarrón'], a:[1]}],
-    info:'¡Bien!'},
-  {sec:'zc', t:'tap', q:'Colorea las palabras según el código.', pens:[{name:'con z', c:'#3a86ff'}, {name:'con c', c:'#e5383b'}],
-    text:'{zorro|0} · {cine|1} · {pozo|0} · {cocina|1} · {zumo|0} · {cielo|1}', info:'¡Muy bien!'},
-  {sec:'describo', t:'order', q:'Ordena las preguntas para describir un animal.', steps:[{e:'👀',txt:'¿Cómo es?'}, {e:'🌊',txt:'¿Dónde vive?'}, {e:'🍽️',txt:'¿Qué come?'}, {e:'⚠️',txt:'¿Qué le amenaza?'}],
-    info:'¡Muy bien!'}
+  {sec:'familia', t:'multi', q:'Rodea las palabras de la familia de «mar».', opts:[T('mar', 1), T('marinero', 1), T('marino', 1), T('marea', 1),
+    T('marciano', 0, '«Marciano» viene de Marte, no del mar.'), T('martillo', 0, 'Un martillo no tiene que ver con el mar.'), T('marmota', 0, 'La marmota es un animal de la montaña: no es de la familia de «mar».'),
+    T('marco', 0, 'Un marco no tiene que ver con el mar.')], info:'Empezar igual no basta: tienen que tener que ver con el mar.'},
+  {sec:'familia', t:'match', q:'Observa y completa la tabla: ¿qué venden, dónde y quién?', pairs:[[{e:'🍞', txt:'Pan'}, 'En la panadería, el panadero'], [{e:'🍎', txt:'Fruta'}, 'En la frutería, el frutero'],
+    [{e:'🐟', txt:'Pescado'}, 'En la pescadería, el pescadero']], info:'Palabras de la misma familia.'},
+  {sec:'zc', t:'sylls', q:'Forma las palabras con las sílabas: bebida de exprimir fruta, frutas rojas con rabito, ave elegante del estanque y animal con púas.',
+    items:[['zu', 'mo'], ['ce', 're', 'zas'], ['cis', 'ne'], ['e', 'ri', 'zo']], info:'zumo, cerezas, cisne y erizo.'},
+  {sec:'adjetivo', t:'fill', q:'Completa cada oración con dos adjetivos.', lines:['El elefante es [grande] y [gris].', 'La tortuga es [lenta] y [verde].', 'La fresa es [roja] y [dulce].'],
+    extra:['rápido', 'salada'], info:'Los adjetivos dicen cómo es cada cosa.'},
+  {sec:'adjetivo', t:'pairrow', q:'Tacha, en cada fila, la palabra que no es un adjetivo.', cross:true, items:[{w:['grande', 'cocodrilo', 'verde', 'feroz'], a:[1]}, {w:['pequeño', 'suave', 'ratón', 'gris'], a:[2]}],
+    info:'«Cocodrilo» y «ratón» son nombres, no adjetivos.'}
 ],
 [ // FICHA 3
-  {sec:'zc', t:'pickrow', q:'¿Con z o con c?', opts:OPT_ZC, items:[ZC('_ielo', 'c'), ZC('a_ul', 'z'), ZC('bu_ón', 'z'), ZC('a_eituna', 'c'), ZC('_umbar', 'z')], info:'¡Muy bien!'},
-  {sec:'adjetivo', t:'pickrow', q:'Elige el adjetivo que va con cada nombre.', gn:true, opts:['redondo', 'redonda', 'redondos', 'redondas'],
-    items:[CON('El ojo ___', 0, 'El ojo redondo'), CON('Las rocas ___', 3, 'Las rocas redondas'), CON('La cabeza ___', 1, 'La cabeza redonda')], info:'¡Muy bien!'},
-  {sec:'familia', t:'fill', q:'Completa con una palabra de la misma familia.', lines:['El que vende pescado es el [pescadero].', 'Las flores se ponen en un [florero].'], extra:['pescadilla', 'florista'],
-    info:'¡Bien!'},
-  {sec:'describo', t:'choice', q:'¿Qué palabra significa «defender de un peligro»?', opts:[T('proteger', 1), T('amenazar', 0, '«Amenazar» es lo contrario: causar peligro.'), T('extinguirse', 0, '«Extinguirse» es desaparecer.')],
-    info:'Proteger = defender de un peligro.'},
-  {sec:'lectura', t:'choice', q:'¿Qué animal bostezaba aburrido en la historia de la bota?', opts:[o('⭐', 'La estrella de mar', 1), o('🦀', 'El cangrejo', 0, 'Los cangrejos estaban asustados, no aburridos.'),
-    o('🦑', 'El calamar', 0, 'El calamar quería devolver la bota: no estaba aburrido.')], info:'¡La estrella de mar!'}
+  {sec:'familia', t:'match', q:'Completa con palabras de la misma familia.', pairs:[['floristería','flor'], ['frutero','fruta'], ['gallo','gallina']], info:'¡Familias de palabras!'},
+  {sec:'familia', t:'pairrow', q:'Tacha, en cada fila, la palabra que no pertenece a la misma familia.', cross:true,
+    items:[{w:['pelo', 'peludo', 'peluca', 'pelear', 'peluquero'], a:[3]}, {w:['sol', 'solar', 'soleado', 'salero', 'solana'], a:[3]}, {w:['diente', 'dentista', 'dental', 'delantal', 'dentadura'], a:[3]}],
+    info:'pelear, salero y delantal se parecen, pero no son de la familia.'},
+  {sec:'adjetivo', t:'multi', q:'Colorea los adjetivos.', opts:[T('graciosos', 1), T('traviesa', 1), T('verde', 1), T('valientes', 1), T('inquieto', 1), T('silenciosa', 1),
+    T('cerdito', 0, '«Cerdito» es un nombre de animal.'), T('zambullir', 0, '«Zambullir» es una acción, no dice cómo es algo.'), T('cenar', 0, '«Cenar» es una acción.'),
+    T('gacela', 0, '«Gacela» es un nombre de animal.')], info:'Los adjetivos dicen cómo son las cosas.'},
+  {sec:'zc', t:'pickrow', q:'Completa las palabras con za, zo, zu, ce o ci.', opts:OPT_ZC, items:[ZC('man_anilla', 'z'), ZC('_iruela', 'c'), ZC('almuer_o', 'z'), ZC('Gon_alo', 'z'),
+    ZC('a_eituna', 'c'), ZC('mor_illa', 'c')], info:'Mira la vocal que va detrás.'},
+  {sec:'zc', t:'pickrow', q:'Escribe c o z, según corresponda.', opts:OPT_ZC, items:[ZC('El unicornio a_ul', 'z'), ZC('volaba a toda velo_idad', 'c'), ZC('La _igüeña', 'c'), ZC('y el _orrillo son amigos', 'z')],
+    info:'azul, velocidad, cigüeña y zorrillo.'}
 ]
 ];
