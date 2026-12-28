@@ -696,7 +696,7 @@ const MKEY = 'app_mental_niveles';
 const nivelMental = () => Math.min(MENTAL_NIVELES.length, Math.max(1, (store(MKEY) || {})[S.name] || 1));
 const guardaNivel = n => { const all = store(MKEY) || {}; all[S.name] = n; store(MKEY, all); };
 const siguienteNivel = (n, aciertos) => aciertos >= 8 ? Math.min(MENTAL_NIVELES.length, n + 1) : aciertos < 5 ? Math.max(1, n - 1) : n;
-const MENTAL = (CFG.mental ?? TEMA.asig === 'mat') ? { id:'calculo', num:'🧠', title:'Cálculo mental', emoji:'🧠', color:'#ff5d8f', train:true, mental:true, questions:[] } : null;
+const MENTAL = (CFG.soloMental || CFG.mental === true) ? { id:'calculo', num:'🧠', title:'Cálculo mental', emoji:'🧠', color:'#ff5d8f', train:true, mental:true, questions:[] } : null;
 function genMental(){
   const stamp = Date.now().toString(36), nv = nivelMental();
   const plan = Array(nv > 1 ? 8 : REPASO_N).fill(nv).concat(nv > 1 ? [ri(1, nv - 1), ri(1, nv - 1)] : []);
@@ -759,11 +759,28 @@ async function openUnit(u){
   if (r === true) resumeGame(p);
   else if (r === false) startUnit(u);
 }
+/* Cálculo mental como apartado propio (CONFIG.soloMental): botón de jugar + camino de niveles */
+function showMental(g){
+  const nv = nivelMental(), N = MENTAL_NIVELES.length;
+  $('#hello').textContent = `¡Hola, ${S.name}! Vas por el nivel ${nv} de ${N} 👇`;
+  g.appendChild(card(MENTAL, `▶ Jugar · Nivel ${nv}: ${MENTAL_NIVELES[nv - 1].nombre}`));
+  MENTAL_NIVELES.forEach((lv, i) => {
+    const n = i + 1, est = n < nv ? 'hecho' : n === nv ? 'ahora' : 'futuro';
+    const c = el('div', 'unit nivel ' + est);
+    c.style.setProperty('--uc', est === 'hecho' ? '#38b000' : est === 'ahora' ? '#ff5d8f' : '#b8b0a8');
+    const ej = plain(lv.gen[0]().line.replace(/\[(.+?)\]/g, '$1'));
+    c.innerHTML = `<div class="ue">${est === 'hecho' ? '✅' : est === 'ahora' ? '⭐' : '🔒'}</div><div class="un">Nivel ${n}</div><div class="ut"></div><div class="ub"></div>`;
+    c.querySelector('.ut').textContent = lv.nombre; c.querySelector('.ub').textContent = 'Ejemplo: ' + ej;
+    g.appendChild(c);
+  });
+  show('#s-units');
+}
 function showUnits(){
   S.view = 'units';
   $('#hello').textContent = `¡Hola, ${S.name}! Elige un apartado 👇`;
   $('#btnBack').hidden = true; $('#btnChangeName').hidden = $('#btnTemas').hidden = $('#topicHead').hidden = false;
   const g = $('#unitsGrid'); g.innerHTML = '';
+  if (CFG.soloMental) return showMental(g);
   UNITS.forEach(u => g.appendChild(card(u, 'Apartado ' + u.num)));
   g.appendChild(card(REPASO, '¡Todo el tema!'));
   if (MENTAL){ const nv = nivelMental(); g.appendChild(card(MENTAL, `Nivel ${nv} de ${MENTAL_NIVELES.length} · ${MENTAL_NIVELES[nv - 1].nombre}`)); }
@@ -1211,7 +1228,9 @@ function showDiploma(){
   if (S.unit.mental){   // cálculo mental: se sube o se baja de nivel según los aciertos a la primera
     const antes = nivelMental(), ahora = siguienteNivel(antes, n);
     guardaNivel(ahora);
-    msg = ahora > antes ? `¡Subes al nivel ${ahora}: ${MENTAL_NIVELES[ahora - 1].nombre}! 🚀`
+    const ultimo = MENTAL_NIVELES.length;
+    msg = antes === ultimo && n >= 8 ? '¡Has superado el último nivel! Díselo a tu profe 🏆'
+      : ahora > antes ? `¡Subes al nivel ${ahora}: ${MENTAL_NIVELES[ahora - 1].nombre}! 🚀`
       : ahora < antes ? `Vuelves al nivel ${ahora} para practicar un poco más. ¡Tú puedes! 💪`
       : `Sigues en el nivel ${ahora}. Con 8 bien a la primera, ¡subes! 🎯`;
   }
@@ -1455,6 +1474,6 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 /* ---------- ARRANQUE ---------- */
 $('#topicLogo').textContent = CFG.logo || TEMA.emoji || ASIG.emoji || '📚';
 $('#topicTitle').textContent = TEMA.titulo;
-$('#topicSub').textContent = `${ASIG.nombre || ''} · Tema ${TEMA.tema}`;
+$('#topicSub').textContent = `${ASIG.nombre || ''} · ${TEMA.tema ? 'Tema ' + TEMA.tema : 'Para practicar siempre'}`;
 document.title = TEMA.titulo + ' · Juegos de 2º';
 if (!S.name) aPortada('#nombre'); else showUnits();

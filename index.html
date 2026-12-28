@@ -205,7 +205,7 @@
     $('#hola').textContent = `¡Hola, ${yo()}! ¿Qué quieres repasar? 👇`;
     const g = $('#asigGrid'); g.innerHTML = '';
     ASIG.forEach(a => {
-      const n = TEMAS.filter(t => t.asig === a.id).length;
+      const n = TEMAS.filter(t => t.asig === a.id && t.tema).length;   // solo los temas con número (no el Cálculo mental)
       const c = el('button', 'asig');
       c.style.setProperty('--uc', a.color); c.style.setProperty('--ub', a.fondo);
       c.innerHTML = `<div class="adraw">${DIBUJO[a.id] || ''}</div><div class="aname">${esc(a.nombre)}</div><div class="ameta">${n ? n + (n === 1 ? ' tema' : ' temas') : 'Todavía sin temas'}</div>`;
@@ -226,9 +226,12 @@
     ts.forEach(t => {
       const p = progreso(t), c = el('a', 'unit');
       c.href = 'juego.html?t=' + encodeURIComponent(t.id);
-      c.style.setProperty('--uc', a.color);
-      c.innerHTML = `<div class="ue">${esc(t.emoji || a.emoji)}</div><div class="un">Tema ${esc(t.tema)}</div><div class="ut">${esc(t.titulo)}</div>
-        <div class="ub${p.medias ? ' paused' : ''}">${p.medias ? '⏸ Tienes una partida a medias' : p.hechas ? `✅ ${p.hechas} ${p.hechas === 1 ? 'partida hecha' : 'partidas hechas'}` : ''}</div>`;
+      c.style.setProperty('--uc', t.mental ? '#ff5d8f' : a.color);
+      const nivel = t.mental ? ((store('app_mental_niveles') || {})[yo()] || 1) : 0;
+      const pie = t.mental ? `🧠 Vas por el nivel ${nivel}`
+        : p.medias ? '⏸ Tienes una partida a medias' : p.hechas ? `✅ ${p.hechas} ${p.hechas === 1 ? 'partida hecha' : 'partidas hechas'}` : '';
+      c.innerHTML = `<div class="ue">${esc(t.emoji || a.emoji)}</div><div class="un">${t.tema ? 'Tema ' + esc(t.tema) : 'Para practicar siempre'}</div><div class="ut">${esc(t.titulo)}</div>
+        <div class="ub${p.medias && !t.mental ? ' paused' : ''}">${pie}</div>`;
       g.appendChild(c);
     });
     document.querySelector('meta[name=theme-color]').content = a.color;

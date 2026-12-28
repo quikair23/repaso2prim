@@ -452,6 +452,11 @@
   .tdraw{width:clamp(110px,16vw,160px); flex:none;}
   .tdraw svg{display:block; width:100%; height:auto;}
   a.unit{text-decoration:none; color:inherit;}
+  /* Camino de niveles del Cálculo mental */
+  .unit.nivel{min-height:150px; cursor:default;}
+  .unit.nivel:active{transform:none; box-shadow:0 7px 0 var(--uc);}
+  .unit.nivel .ue{font-size:44px;}
+  .unit.nivel.futuro{opacity:.55;}
 
   /* ---------- PORTADA ---------- */
   body.portal{background:radial-gradient(circle at 50% 0,#fffbe6 0,#fff8ec 55%);}

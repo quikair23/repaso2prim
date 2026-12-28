@@ -20,7 +20,8 @@ window.ASIGNATURAS = [
 ];
 
 window.TEMAS = [
-  {id:'mat-t5', asig:'mat', tema:5, titulo:'El mar es nuestro hogar', emoji:'🐠', v:2},
+  {id:'mat-calculo', asig:'mat', titulo:'Cálculo mental', emoji:'🧠', mental:true, v:1},   // sin número de tema: para practicar siempre
+  {id:'mat-t5', asig:'mat', tema:5, titulo:'El mar es nuestro hogar', emoji:'🐠', v:3},
   {id:'len-t5', asig:'len', tema:5, titulo:'¡SOS, salvemos el mar!', emoji:'🐢', v:2},
   {id:'nat-t3', asig:'nat', tema:3, titulo:'Me importan los animales', emoji:'🐘', v:2},
   {id:'soc-t3', asig:'soc', tema:3, titulo:'¿Dónde estás?', emoji:'🧭', v:1},
